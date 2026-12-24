@@ -115,7 +115,12 @@ export function Footer() {
           </div>
         </div>
 
-        <div className="mt-16 pt-8 border-t border-white/10 flex flex-col md:flex-row items-center justify-between gap-4 text-xs text-white/60">
+        {/* Seasonal: delete this line after the holidays. */}
+        <p className="text-center text-sm text-earth-accent-bright mt-12">
+          🎄 Wishing our museum network peace, culture, and heritage this holiday season.
+        </p>
+
+        <div className="mt-6 pt-8 border-t border-white/10 flex flex-col md:flex-row items-center justify-between gap-4 text-xs text-white/60">
           <p>© {new Date().getFullYear()} ICOM Uganda Digital Platform. All rights reserved.</p>
           <div className="flex gap-6">
             <a href="#" className="hover:text-white transition-colors">Privacy Policy</a>

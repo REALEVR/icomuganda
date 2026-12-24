@@ -95,12 +95,24 @@ export function Navbar({ isAdmin }: { user?: User | null; isAdmin?: boolean } = 
     <>
       <header
         className={cn(
-          "fixed top-[6px] inset-x-0 z-50 transition-all duration-300 bg-white/95 backdrop-blur-md py-4",
+          "fixed top-[6px] inset-x-0 z-50 transition-all duration-300 bg-white/95 backdrop-blur-md",
           scrolled ? "shadow-[0_1px_2px_rgba(0,31,74,0.04),0_8px_24px_-8px_rgba(0,31,74,0.12)]" : "shadow-sm",
           activeLink ? `border-b-4 ${activeLink.borderColor}` : "border-b border-earth-dark/10"
         )}
       >
-      <div className="container mx-auto px-6 lg:px-10 flex items-center justify-between">
+      {/* Seasonal: delete this strip (and the +32px adjustments to the
+          mobile-nav offsets and main's padding-top in Layout.tsx) after
+          the holidays. */}
+      <div className="bg-earth-dark text-center py-1.5 px-4 whitespace-nowrap overflow-hidden">
+        <p
+          className="text-[11px] sm:text-xs tracking-wide font-medium"
+          style={{ color: "color-mix(in srgb, var(--color-gold) 70%, white)" }}
+        >
+          <span className="sm:hidden">🎄 Season's Greetings from ICOM Uganda</span>
+          <span className="hidden sm:inline">🎄 Season's Greetings from ICOM Uganda &amp; the East African Museum Network</span>
+        </p>
+      </div>
+      <div className="container mx-auto px-6 lg:px-10 flex items-center justify-between py-4">
         <Link to="/" className="flex items-center relative z-10">
           <img 
             src={icomLogo} 
@@ -188,7 +200,7 @@ export function Navbar({ isAdmin }: { user?: User | null; isAdmin?: boolean } = 
             initial={{ opacity: 0, y: -20 }}
             animate={{ opacity: 1, y: 0 }}
             exit={{ opacity: 0, y: -20 }}
-            className="absolute top-[80px] md:top-[88px] left-0 w-full bg-white/95 backdrop-blur-md shadow-lg lg:hidden"
+            className="absolute top-[112px] md:top-[120px] left-0 w-full bg-white/95 backdrop-blur-md shadow-lg lg:hidden"
           >
             <div className="flex flex-col p-6 gap-6">
               {navLinks.map((link) => (
