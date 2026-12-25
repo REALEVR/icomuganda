@@ -1,6 +1,6 @@
 import { Link, useLocation, useNavigate } from "react-router-dom";
 import { Menu, X, ShieldCheck } from "lucide-react";
-import React, { useState, useEffect, useRef } from "react";
+import React, { useState, useEffect, useLayoutEffect, useRef } from "react";
 import { User } from "firebase/auth";
 import icomLogo from "../../assets/images/regenerated_image_1778567215870.jpg";
 import { cn } from "@/src/lib/utils";
@@ -27,6 +27,20 @@ export function Navbar({ isAdmin }: { user?: User | null; isAdmin?: boolean } = 
 
   const navRef = useRef<HTMLElement>(null);
   const threadRef = useRef<HTMLDivElement>(null);
+  const headerRef = useRef<HTMLElement>(null);
+
+  // The header is fixed and its height varies by breakpoint, so publish the
+  // space it occupies for the page content to offset itself by.
+  useLayoutEffect(() => {
+    const header = headerRef.current;
+    if (!header) return;
+    const publish = () =>
+      document.documentElement.style.setProperty("--header-offset", `${header.offsetTop + header.offsetHeight}px`);
+    publish();
+    const observer = new ResizeObserver(publish);
+    observer.observe(header, { box: "border-box" });
+    return () => observer.disconnect();
+  }, []);
 
   useEffect(() => {
     const handleScroll = () => setScrolled(window.scrollY > 20);
@@ -94,15 +108,14 @@ export function Navbar({ isAdmin }: { user?: User | null; isAdmin?: boolean } = 
   return (
     <>
       <header
+        ref={headerRef}
         className={cn(
           "fixed top-[6px] inset-x-0 z-50 transition-all duration-300 bg-white/95 backdrop-blur-md",
           scrolled ? "shadow-[0_1px_2px_rgba(0,31,74,0.04),0_8px_24px_-8px_rgba(0,31,74,0.12)]" : "shadow-sm",
           activeLink ? `border-b-4 ${activeLink.borderColor}` : "border-b border-earth-dark/10"
         )}
       >
-      {/* Seasonal: delete this strip (and the +32px adjustments to the
-          mobile-nav offsets and main's padding-top in Layout.tsx) after
-          the holidays. */}
+      {/* Seasonal: delete this strip after the holidays. */}
       <div className="bg-earth-dark text-center py-1.5 px-4 whitespace-nowrap overflow-hidden">
         <p
           className="text-[11px] sm:text-xs tracking-wide font-medium"
@@ -200,7 +213,7 @@ export function Navbar({ isAdmin }: { user?: User | null; isAdmin?: boolean } = 
             initial={{ opacity: 0, y: -20 }}
             animate={{ opacity: 1, y: 0 }}
             exit={{ opacity: 0, y: -20 }}
-            className="absolute top-[112px] md:top-[120px] left-0 w-full bg-white/95 backdrop-blur-md shadow-lg lg:hidden"
+            className="absolute top-full left-0 w-full bg-white/95 backdrop-blur-md shadow-lg lg:hidden"
           >
             <div className="flex flex-col p-6 gap-6">
               {navLinks.map((link) => (

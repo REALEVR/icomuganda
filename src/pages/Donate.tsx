@@ -10,6 +10,12 @@ const MOMO_DETAILS_CONFIRMED = false;
 const MOMO_NUMBER = "[MTN/Airtel number to be confirmed]";
 const MOMO_NAME = "[Registered name to be confirmed]";
 
+const DETAILS_CONFIRMED = BANK_DETAILS_CONFIRMED && MOMO_DETAILS_CONFIRMED;
+
+const PLEDGE_AUTORESPONSE = DETAILS_CONFIRMED
+  ? `Thank you for your pledge to ICOM Uganda. Please send your donation using the details on our Donate page (https://www.icomuganda.com/donate): Bank Transfer — Bank: ${BANK_NAME}, Account Name: ${BANK_ACCOUNT_NAME}, Account Number: ${BANK_ACCOUNT_NUMBER}. Mobile Money — Number: ${MOMO_NUMBER}, Registered to: ${MOMO_NAME}. Once your payment is complete, reply to this email with a confirmation and our team will record your pledge as fulfilled.`
+  : "Thank you for your pledge to ICOM Uganda. Our team will reply with payment details so you can complete your donation. Please do not send any money until you hear from us at icomuganda@gmail.com.";
+
 export function Donate() {
   const donateSchema = {
     "@context": "https://schema.org",
@@ -101,7 +107,7 @@ export function Donate() {
                 </dl>
               </div>
 
-              {(!BANK_DETAILS_CONFIRMED || !MOMO_DETAILS_CONFIRMED) && (
+              {!DETAILS_CONFIRMED && (
                 <p className="text-xs text-earth-muted">
                   These payment details are being finalized. In the meantime, email{" "}
                   <a href="mailto:icomuganda@gmail.com" className="underline hover:text-earth-accent">icomuganda@gmail.com</a>{" "}
@@ -116,7 +122,7 @@ export function Donate() {
             <input
               type="hidden"
               name="_autoresponse"
-              value={`Thank you for your pledge to ICOM Uganda. Please send your donation using the details on our Donate page (https://www.icomuganda.com/donate): Bank Transfer — Bank: ${BANK_NAME}, Account Name: ${BANK_ACCOUNT_NAME}, Account Number: ${BANK_ACCOUNT_NUMBER}. Mobile Money — Number: ${MOMO_NUMBER}, Registered to: ${MOMO_NAME}. Once your payment is complete, reply to this email with a confirmation and our team will record your pledge as fulfilled.`}
+              value={PLEDGE_AUTORESPONSE}
             />
 
             <h2 className="font-serif text-3xl font-medium mb-2">Pledge a Donation</h2>
@@ -157,7 +163,10 @@ export function Donate() {
               Pledge Donation
             </button>
 
-            <p className="text-xs text-center text-earth-muted mt-6">ICOM Uganda is a registered non-profit. Use the bank transfer or mobile money details above to complete your donation.</p>
+            <p className="text-xs text-center text-earth-muted mt-6">ICOM Uganda is a registered non-profit.{" "}
+              {DETAILS_CONFIRMED
+                ? "Use the bank transfer or mobile money details on this page to complete your donation."
+                : "We'll email you payment details to complete your donation."}</p>
           </form>
         </div>
       </div>

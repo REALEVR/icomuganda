@@ -28,7 +28,7 @@ export function Layout() {
     <div className="min-h-screen flex flex-col">
       <HolidaySnow />
       <Navbar user={user} isAdmin={isNetworkAdmin(user)} />
-      <main className="flex-1 pt-[122px]">
+      <main className="flex-1 pt-[var(--header-offset,147px)]">
         <Outlet />
       </main>
       <Chatbot />
