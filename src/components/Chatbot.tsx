@@ -7,6 +7,7 @@ interface ChatMessage {
   role: "user" | "model";
   text: string;
   audio?: string; // base64
+  isError?: boolean; // shown to the visitor, but not sent back as context
 }
 
 export function Chatbot() {
@@ -42,13 +43,18 @@ export function Chatbot() {
         // send recent history context
         body: JSON.stringify({ 
           message: userMessage, 
-          history: chatHistory.slice(-5).map(m => ({ role: m.role, text: m.text })) 
+          history: chatHistory
+            .filter(m => !m.isError)
+            .slice(-5)
+            .map(m => ({ role: m.role, text: m.text.slice(0, 2000) }))
         })
       });
       
       const data = await response.json();
       if (data.error) {
-        setChatHistory(prev => [...prev, { role: "model", text: "Sorry, I am facing some technical difficulties." }]);
+        setChatHistory(prev => [...prev, { role: "model", isError: true, text: response.status === 429
+          ? "You've sent a lot of messages in a short time. Please wait a minute and try again."
+          : "Sorry, I can't answer right now. Please try again later, or email icomuganda@gmail.com." }]);
       } else {
         setChatHistory(prev => [...prev, { role: "model", text: data.text, audio: data.audio }]);
         
@@ -59,7 +65,7 @@ export function Chatbot() {
       }
     } catch (err) {
       console.error(err);
-      setChatHistory(prev => [...prev, { role: "model", text: "Sorry, I am facing some connection issues." }]);
+      setChatHistory(prev => [...prev, { role: "model", isError: true, text: "Sorry, I am facing some connection issues." }]);
     } finally {
       setIsLoading(false);
     }
@@ -69,7 +75,8 @@ export function Chatbot() {
     try {
       const audioUrl = `data:audio/wav;base64,${base64Str}`;
       const audio = new window.Audio(audioUrl);
-      audio.play();
+      // Browsers may block autoplay; the speaker button still works.
+      audio.play().catch((e) => console.warn("Audio playback blocked", e));
     } catch(e) {
       console.error("Audio playback error", e);
     }
@@ -179,6 +186,7 @@ export function Chatbot() {
                   value={message}
                   onChange={(e) => setMessage(e.target.value)}
                   placeholder="Ask a question..."
+                  maxLength={1000}
                   className="flex-1 bg-stone rounded-full px-4 py-3 text-sm text-earth-dark border-none focus:ring-2 focus:ring-earth-dark/20 outline-none"
                   disabled={isLoading}
                 />
