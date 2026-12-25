@@ -2,6 +2,11 @@ import { useMemo, useState } from "react";
 import { SEO } from "../components/SEO";
 import { Link } from "react-router-dom";
 import { ArrowRight, MessageCircle } from "lucide-react";
+import shirtWhiteImg from "../assets/images/regenerated_image_1779968683074.jpg";
+import shirtBlackImg from "../assets/images/regenerated_image_1779968684237.jpg";
+import woodenKeychainImg from "../assets/images/regenerated_image_1779968685565.jpg";
+import metallicKeychainImg from "../assets/images/regenerated_image_1779968691127.jpg";
+import thermoflaskImg from "../assets/images/regenerated_image_1779968692113.jpg";
 
 export function Shop() {
   const shopItems = [
@@ -9,35 +14,35 @@ export function Shop() {
       id: 1,
       name: "#MUSEUMFAIR2026 White T-Shirt",
       type: "Apparel",
-      img: "/regenerated_image_1779968683074.jpg",
+      img: shirtWhiteImg,
       description: "Premium white cotton t-shirt featuring the #MUSEUMFAIR2026 and ICOM Uganda branding."
     },
     {
       id: 2,
       name: "#MUSEUMFAIR2026 Black T-Shirt",
       type: "Apparel",
-      img: "/regenerated_image_1779968684237.jpg",
+      img: shirtBlackImg,
       description: "Elegant black cotton t-shirt featuring the #MUSEUMFAIR2026 and ICOM Uganda branding."
     },
     {
       id: 3,
       name: "ICOM Uganda Wooden Keychain",
       type: "Accessories",
-      img: "/regenerated_image_1779968685565.jpg",
+      img: woodenKeychainImg,
       description: "Beautiful silver metallic keychain featuring an engraved wooden insert."
     },
     {
       id: 4,
       name: "ICOM Uganda Metallic Keychain",
       type: "Accessories",
-      img: "/regenerated_image_1779968691127.jpg",
+      img: metallicKeychainImg,
       description: "Sleek metallic keychain engraved with the official ICOM Uganda letters."
     },
     {
       id: 5,
       name: "ICOM Thermoflask Water Bottle",
       type: "Drinkware",
-      img: "/regenerated_image_1779968692113.jpg",
+      img: thermoflaskImg,
       description: "Blue metallic thermoflask water bottle printed with ICOM Uganda and international council of museums."
     }
   ];

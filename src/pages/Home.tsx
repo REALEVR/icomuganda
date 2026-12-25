@@ -10,6 +10,11 @@ import img4 from "../assets/images/regenerated_image_1778567223387.jpg";
 import page4Img from "../assets/images/page-4.jpg";
 import img1Img from "../assets/images/img1.jpg";
 import img2Img from "../assets/images/img2.jpg";
+import shirtWhiteImg from "../assets/images/regenerated_image_1779968683074.jpg";
+import shirtBlackImg from "../assets/images/regenerated_image_1779968684237.jpg";
+import woodenKeychainImg from "../assets/images/regenerated_image_1779968685565.jpg";
+import metallicKeychainImg from "../assets/images/regenerated_image_1779968691127.jpg";
+import thermoflaskImg from "../assets/images/regenerated_image_1779968692113.jpg";
 import uraMuseumImg from "../assets/images/ura-museum.jpg";
 import uppcImg from "../assets/images/uppc.jpg";
 import imdPoster from "../assets/images/imd-poster.jpg";
@@ -363,31 +368,31 @@ export function Home() {
                 id: 1,
                 name: "#MUSEUMFAIR2026 White T-Shirt",
                 type: "Apparel",
-                img: "/regenerated_image_1779968683074.jpg"
+                img: shirtWhiteImg
               },
               {
                 id: 2,
                 name: "#MUSEUMFAIR2026 Black T-Shirt",
                 type: "Apparel",
-                img: "/regenerated_image_1779968684237.jpg"
+                img: shirtBlackImg
               },
               {
                 id: 3,
                 name: "ICOM Wooden Keychain",
                 type: "Accessories",
-                img: "/regenerated_image_1779968685565.jpg"
+                img: woodenKeychainImg
               },
               {
                 id: 4,
                 name: "ICOM Metallic Keychain",
                 type: "Accessories",
-                img: "/regenerated_image_1779968691127.jpg"
+                img: metallicKeychainImg
               },
               {
                 id: 5,
                 name: "ICOM Thermoflask",
                 type: "Drinkware",
-                img: "/regenerated_image_1779968692113.jpg"
+                img: thermoflaskImg
               }
             ].map((item) => (
               <div key={item.id} className="group bg-white rounded-3xl p-4 shadow-sm border border-stone hover:shadow-xl transition-all flex flex-col h-full cursor-pointer">

@@ -3,6 +3,7 @@ import { Navbar } from "./Navbar";
 import { Footer } from "./Footer";
 import { Chatbot } from "../Chatbot";
 import { MemberDashboard } from "../MemberDashboard";
+import { HolidaySnow } from "../HolidaySnow";
 import { useEffect, useState } from "react";
 import { User } from 'firebase/auth';
 import { initAuth } from "../../lib/auth";
@@ -25,8 +26,9 @@ export function Layout() {
 
   return (
     <div className="min-h-screen flex flex-col">
+      <HolidaySnow />
       <Navbar user={user} isAdmin={isNetworkAdmin(user)} />
-      <main className="flex-1 pt-[90px]">
+      <main className="flex-1 pt-[var(--header-offset,147px)]">
         <Outlet />
       </main>
       <Chatbot />

@@ -173,5 +173,42 @@ h1, h2, h3, h4, h5, h6 {
     transition-duration: 0.01ms !important;
     scroll-behavior: auto !important;
   }
+
+  /* Falling snow has no "resting" look worth freezing into — under
+     reduced motion it would just be 18 static glyphs cluttering the
+     screen, so hide it outright instead of letting it freeze mid-fall. */
+  .holiday-snow {
+    display: none;
+  }
+}
+
+/* Seasonal: tasteful, CSS-only snowfall. Fixed behind interactive UI,
+   never intercepts clicks, and uses the site's own cream/gold tokens
+   instead of generic white so it stays on-brand. Delete this block and
+   its two call sites (Layout.tsx, HolidaySnow.tsx) after the holidays. */
+.holiday-snow {
+  position: fixed;
+  inset: 0;
+  z-index: 40;
+  pointer-events: none;
+  overflow: hidden;
+}
+
+.holiday-snow__flake {
+  position: absolute;
+  top: -10%;
+  color: color-mix(in srgb, var(--color-gold) 70%, white);
+  opacity: 0.55;
+  animation: holiday-snow-fall linear infinite;
+  will-change: transform;
+}
+
+@keyframes holiday-snow-fall {
+  0% {
+    transform: translate(0, 0) rotate(0deg);
+  }
+  100% {
+    transform: translate(var(--drift, 0px), 110vh) rotate(360deg);
+  }
 }
 

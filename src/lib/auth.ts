@@ -2,7 +2,6 @@ import { signInWithPopup, GoogleAuthProvider, onAuthStateChanged, User } from 'f
 import { auth } from './firebase';
 
 const provider = new GoogleAuthProvider();
-provider.addScope('https://www.googleapis.com/auth/chat');
 provider.setCustomParameters({
   prompt: 'consent'
 });
