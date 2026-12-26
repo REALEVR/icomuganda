@@ -1,6 +1,5 @@
 import { useState } from "react";
 import { ExternalLink, Globe, PlayCircle } from "lucide-react";
-import { Link } from "react-router-dom";
 import { SEO } from "../components/SEO";
 import { MUSEUM_DAY_TOURS, VirtualTour } from "../data/virtualTours";
 
@@ -70,31 +69,15 @@ export function VirtualTours() {
     "url": typeof window !== 'undefined' ? window.location.href : '',
     "mainEntity": {
       "@type": "ItemList",
-      "itemListElement": [
-        ...MUSEUM_DAY_TOURS.map((tour, index) => ({
-          "@type": "ListItem",
-          "position": index + 1,
-          "item": {
-            "@type": "VisualArtwork",
-            "name": tour.title,
-            "url": tour.url
-          }
-        })),
-        ...[
-          { title: "Independence Monument Pavilion", img: "https://images.unsplash.com/photo-1566127444941-8e12530db1ca?auto=format&fit=crop&q=80" },
-          { title: "Kasubi Tombs Virtual Reconstruction", img: "https://images.unsplash.com/photo-1498623116890-37e912163d5d?auto=format&fit=crop&q=80" },
-          { title: "Contemporary Ugandan Art", img: "https://images.unsplash.com/photo-1627885721387-9bc906d2e858?auto=format&fit=crop&q=80" },
-          { title: "Wildlife & Ethnology Hall", img: "https://images.unsplash.com/photo-1518998053901-5362df5b91ce?auto=format&fit=crop&q=80" }
-        ].map((tour, index) => ({
-          "@type": "ListItem",
-          "position": index + MUSEUM_DAY_TOURS.length + 1,
-          "item": {
-            "@type": "VisualArtwork",
-            "name": tour.title,
-            "image": tour.img
-          }
-        }))
-      ]
+      "itemListElement": MUSEUM_DAY_TOURS.map((tour, index) => ({
+        "@type": "ListItem",
+        "position": index + 1,
+        "item": {
+          "@type": "VisualArtwork",
+          "name": tour.title,
+          "url": tour.url
+        }
+      }))
     }
   };
 
@@ -120,32 +103,6 @@ export function VirtualTours() {
 
         <div className="grid grid-cols-1 lg:grid-cols-2 gap-12">
           {MUSEUM_DAY_TOURS.map((tour) => <MuseumDayTour key={tour.year} tour={tour} />)}
-
-          {/* Standard Tours */}
-          {[
-            { title: "Independence Monument Pavilion", access: "Free", img: "https://images.unsplash.com/photo-1566127444941-8e12530db1ca?auto=format&fit=crop&q=80" },
-            { title: "Kasubi Tombs Virtual Reconstruction", access: "Members Only", img: "https://images.unsplash.com/photo-1498623116890-37e912163d5d?auto=format&fit=crop&q=80" },
-            { title: "Contemporary Ugandan Art", access: "Free", img: "https://images.unsplash.com/photo-1627885721387-9bc906d2e858?auto=format&fit=crop&q=80" },
-            { title: "Wildlife & Ethnology Hall", access: "Free", img: "https://images.unsplash.com/photo-1518998053901-5362df5b91ce?auto=format&fit=crop&q=80" }
-          ].map((tour, idx) => (
-            <div key={idx} className="group cursor-pointer flex flex-col md:flex-row gap-6 bg-white rounded-3xl p-4 border border-stone hover:shadow-xl transition-all">
-              <div className="w-full md:w-48 aspect-square rounded-2xl overflow-hidden relative flex-shrink-0">
-                <img src={tour.img} alt={tour.title} className="w-full h-full object-cover" />
-                <div className="absolute inset-0 bg-black/30 flex items-center justify-center opacity-0 group-hover:opacity-100 transition-opacity">
-                  <PlayCircle className="w-10 h-10 text-white" />
-                </div>
-              </div>
-              <div className="flex flex-col justify-center py-4 pr-6 flex-1">
-                <span className={`text-xs font-bold uppercase tracking-widest mb-2 ${tour.access === "Members Only" ? 'text-earth-accent' : 'text-earth-muted'}`}>
-                  {tour.access}
-                </span>
-                <h3 className="font-serif text-2xl font-medium text-earth-dark mb-3">{tour.title}</h3>
-                <Link to="#" className="mt-auto font-medium text-sm border-b border-earth-dark pb-1 inline-flex w-fit hover:text-earth-accent hover:border-earth-accent transition-colors">
-                  Start Experience
-                </Link>
-              </div>
-            </div>
-          ))}
         </div>
       </div>
     </div>
