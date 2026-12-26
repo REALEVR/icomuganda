@@ -1,23 +1,28 @@
 import React, { useState, useRef, useEffect } from "react";
 import { MessageCircle, X, Send, Volume2, Loader2, Bot, User } from "lucide-react";
 import { motion, AnimatePresence } from "motion/react";
+import { Link } from "react-router-dom";
 import { cn } from "@/src/lib/utils";
+import { answerFromGuide, GUIDE_SUGGESTIONS, GuideAnswer, GuideLink } from "../lib/guideAnswers";
 
 interface ChatMessage {
   role: "user" | "model";
   text: string;
   audio?: string; // base64
+  links?: GuideLink[];
 }
 
 export function Chatbot() {
   const [isOpen, setIsOpen] = useState(false);
   const [message, setMessage] = useState("");
   const [chatHistory, setChatHistory] = useState<ChatMessage[]>([
-    { role: "model", text: "Hello! I'm the ICOM Uganda assistant. How can I help you today?" }
+    { role: "model", text: "Hello! I'm the ICOM Uganda museum guide. Ask me a question, or pick one below." }
   ]);
   const [isLoading, setIsLoading] = useState(false);
   
   const endOfMessagesRef = useRef<HTMLDivElement>(null);
+  const aiAvailableRef = useRef(true); // until the server says otherwise
+  const lastMuseumIdRef = useRef<GuideAnswer["museumId"]>(undefined);
 
   // Auto-scroll
   useEffect(() => {
@@ -26,50 +31,67 @@ export function Chatbot() {
     }
   }, [chatHistory, isOpen]);
 
-  const handleSubmit = async (e: React.FormEvent) => {
-    e.preventDefault();
-    if (!message.trim() || isLoading) return;
-
-    const userMessage = message.trim();
-    setMessage("");
-    setChatHistory(prev => [...prev, { role: "user", text: userMessage }]);
-    setIsLoading(true);
-
+  /** AI reply, or null when the prepared answers should be used instead. */
+  const fetchAiReply = async (userMessage: string): Promise<ChatMessage | null> => {
+    if (!aiAvailableRef.current) return null;
     try {
       const response = await fetch("/api/chat", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         // send recent history context
-        body: JSON.stringify({ 
-          message: userMessage, 
-          history: chatHistory.slice(-5).map(m => ({ role: m.role, text: m.text })) 
-        })
+        body: JSON.stringify({
+          message: userMessage,
+          history: chatHistory.slice(-5).map(m => ({ role: m.role, text: m.text.slice(0, 2000) }))
+        }),
+        signal: AbortSignal.timeout(30_000)
       });
-      
       const data = await response.json();
-      if (data.error) {
-        setChatHistory(prev => [...prev, { role: "model", text: "Sorry, I am facing some technical difficulties." }]);
-      } else {
-        setChatHistory(prev => [...prev, { role: "model", text: data.text, audio: data.audio }]);
-        
-        // Auto-play audio if generated
-        if (data.audio) {
-          playAudioBase64(data.audio);
-        }
-      }
+      if (data.aiAvailable === false) aiAvailableRef.current = false;
+      return data.text ? { role: "model", text: data.text, audio: data.audio } : null;
     } catch (err) {
-      console.error(err);
-      setChatHistory(prev => [...prev, { role: "model", text: "Sorry, I am facing some connection issues." }]);
-    } finally {
-      setIsLoading(false);
+      console.warn("AI reply unavailable, using prepared answers", err);
+      return null;
     }
+  };
+
+  const ask = async (question: string) => {
+    const userMessage = question.trim();
+    if (!userMessage || isLoading) return;
+
+    setMessage("");
+    setChatHistory(prev => [...prev, { role: "user", text: userMessage }]);
+    setIsLoading(true);
+
+    let reply = await fetchAiReply(userMessage);
+    if (!reply) {
+      const answer = answerFromGuide(userMessage, lastMuseumIdRef.current);
+      lastMuseumIdRef.current = answer.museumId;
+      reply = { role: "model", text: answer.text, links: answer.links };
+    }
+    setChatHistory(prev => [...prev, reply]);
+    setIsLoading(false);
+
+    // Auto-play audio if generated
+    if (reply.audio) playAudioBase64(reply.audio);
+  };
+
+  const handleSubmit = (e: React.FormEvent) => {
+    e.preventDefault();
+    ask(message);
+  };
+
+  // Show the page the visitor chose, from the top.
+  const handleLinkClick = () => {
+    setIsOpen(false);
+    window.scrollTo({ top: 0, behavior: "instant" });
   };
 
   const playAudioBase64 = (base64Str: string) => {
     try {
       const audioUrl = `data:audio/wav;base64,${base64Str}`;
       const audio = new window.Audio(audioUrl);
-      audio.play();
+      // Browsers may block autoplay; the speaker button still works.
+      audio.play().catch((e) => console.warn("Audio playback blocked", e));
     } catch(e) {
       console.error("Audio playback error", e);
     }
@@ -106,11 +128,12 @@ export function Chatbot() {
                 </div>
                 <div>
                   <h3 className="font-bold tracking-widest uppercase text-sm">Museum Guide</h3>
-                  <p className="text-xs text-white/70">Online</p>
+                  <p className="text-xs text-white/70">Quick answers about our museums</p>
                 </div>
               </div>
               <button 
                 onClick={() => setIsOpen(false)}
+                aria-label="Close chat"
                 className="text-white/80 hover:text-white transition-colors"
               >
                 <X className="w-6 h-6" />
@@ -118,7 +141,7 @@ export function Chatbot() {
             </div>
 
             {/* Messages */}
-            <div className="flex-1 overflow-y-auto p-4 space-y-4 bg-stone/30">
+            <div role="log" aria-label="Chat messages" className="flex-1 overflow-y-auto p-4 space-y-4 bg-stone/30">
               {chatHistory.map((msg, i) => (
                 <div 
                   key={i} 
@@ -141,6 +164,25 @@ export function Chatbot() {
                       : "bg-white text-earth-dark border border-stone rounded-tl-sm"
                   )}>
                     <span>{msg.text}</span>
+                    {msg.links && (
+                      <div className="flex flex-wrap gap-2 pt-1">
+                        {msg.links.map((link) => {
+                          const className = "rounded-full bg-stone px-3 py-1.5 text-xs font-semibold text-earth-dark hover:bg-earth-dark hover:text-white transition-colors";
+                          return link.href.startsWith("/") ? (
+                            <Link key={link.href} to={link.href} onClick={handleLinkClick} className={className}>{link.label}</Link>
+                          ) : (
+                            <a
+                              key={link.href}
+                              href={link.href}
+                              {...(link.href.startsWith("http") && { target: "_blank", rel: "noopener noreferrer" })}
+                              className={className}
+                            >
+                              {link.label}
+                            </a>
+                          );
+                        })}
+                      </div>
+                    )}
                     {msg.audio && (
                       <button 
                         onClick={() => playAudioBase64(msg.audio!)}
@@ -154,6 +196,21 @@ export function Chatbot() {
                 </div>
               ))}
               
+              {chatHistory.length === 1 && (
+                <div className="flex flex-wrap gap-2 pl-11">
+                  {GUIDE_SUGGESTIONS.map((question) => (
+                    <button
+                      key={question}
+                      type="button"
+                      onClick={() => ask(question)}
+                      className="rounded-full border border-earth-dark/20 bg-white px-3 py-2 text-left text-xs font-semibold text-earth-dark hover:bg-earth-dark hover:text-white transition-colors"
+                    >
+                      {question}
+                    </button>
+                  ))}
+                </div>
+              )}
+
               {isLoading && (
                 <div className="flex gap-3 max-w-[85%] mr-auto">
                   <div className="w-8 h-8 rounded-full flex shrink-0 items-center justify-center bg-earth-dark text-white">
@@ -179,11 +236,14 @@ export function Chatbot() {
                   value={message}
                   onChange={(e) => setMessage(e.target.value)}
                   placeholder="Ask a question..."
+                  aria-label="Your question"
+                  maxLength={1000}
                   className="flex-1 bg-stone rounded-full px-4 py-3 text-sm text-earth-dark border-none focus:ring-2 focus:ring-earth-dark/20 outline-none"
                   disabled={isLoading}
                 />
                 <button
                   type="submit"
+                  aria-label="Send"
                   disabled={!message.trim() || isLoading}
                   className="bg-earth-dark text-white w-10 h-10 rounded-full flex items-center justify-center hover:bg-earth-accent transition-colors disabled:opacity-50 disabled:hover:bg-earth-dark shrink-0 shadow-sm"
                 >
