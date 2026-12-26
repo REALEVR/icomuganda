@@ -18,6 +18,7 @@ import thermoflaskImg from "../assets/images/regenerated_image_1779968692113.jpg
 import uraMuseumImg from "../assets/images/ura-museum.jpg";
 import uppcImg from "../assets/images/uppc.jpg";
 import imdPoster from "../assets/images/imd-poster.jpg";
+import { MUSEUM_DAY_TOURS } from "../data/virtualTours";
 import { ChatFeedback } from "../components/ChatFeedback";
 import { MUSEUMS_DATA, EAST_AFRICAN_COUNTRIES } from "../data/museums";
 import { UPLOADED_IMAGES } from "../data/uploadedImages";
@@ -329,7 +330,8 @@ export function Home() {
             >
               <div className="aspect-[4/3] rounded-[40px] overflow-hidden relative shadow-2xl group cursor-pointer block" onClick={() => window.location.href = '/virtual-tours'}>
                 <iframe 
-                  src="https://realevr.com/MUSEUM%20FAIR/" 
+                  src={MUSEUM_DAY_TOURS[0].url}
+                  title={`${MUSEUM_DAY_TOURS[0].title} virtual tour preview`}
                   className="w-full h-full border-0 absolute pointer-events-none"
                   allow="accelerometer; autoplay; encrypted-media; gyroscope; picture-in-picture" 
                   tabIndex={-1}

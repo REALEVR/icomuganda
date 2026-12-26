@@ -1,4 +1,5 @@
 import { MUSEUMS_DATA, Museum } from "../data/museums";
+import { MUSEUM_DAY_TOURS } from "../data/virtualTours";
 
 /**
  * Prepared answers for the chat assistant, used whenever AI replies are not
@@ -118,7 +119,7 @@ const TOPICS: Topic[] = [
     match: /\b(virtual|360|vr|online tours?|tours?)\b/,
     weight: 3,
     answer: () => ({
-      text: "You can explore our Museum Fair exhibition as a 360° tour, right in your browser.",
+      text: `You can walk through our Museum Day exhibitions as 360° tours, right in your browser:\n${MUSEUM_DAY_TOURS.map((t) => `• ${t.title}`).join("\n")}`,
       links: [{ label: "Virtual tours", href: "/virtual-tours" }],
     }),
   },
