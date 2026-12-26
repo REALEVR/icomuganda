@@ -1,6 +1,65 @@
-import { PlayCircle, Globe, Headphones } from "lucide-react";
+import { useState } from "react";
+import { ExternalLink, Globe, PlayCircle } from "lucide-react";
 import { Link } from "react-router-dom";
 import { SEO } from "../components/SEO";
+import { MUSEUM_DAY_TOURS, VirtualTour } from "../data/virtualTours";
+
+// The tour loads only when asked for, because each one is a large download.
+function MuseumDayTour({ tour }: { tour: VirtualTour; key?: number }) {
+  const [started, setStarted] = useState(false);
+
+  return (
+    <article className="flex flex-col bg-white rounded-3xl overflow-hidden border border-stone shadow-lg">
+      <div className="relative aspect-[4/3] bg-earth-dark">
+        {started ? (
+          <iframe
+            src={tour.url}
+            title={`${tour.title} virtual tour`}
+            className="absolute inset-0 w-full h-full border-0"
+            allow="accelerometer; autoplay; encrypted-media; fullscreen; gyroscope; picture-in-picture; xr-spatial-tracking"
+            allowFullScreen
+          />
+        ) : (
+          <a
+            href={tour.url}
+            target="_blank"
+            rel="noopener noreferrer"
+            onClick={(e) => {
+              // Phones and tablets follow the link, as a full screen is easier to explore by touch.
+              if (window.matchMedia("(pointer: coarse)").matches) return;
+              e.preventDefault();
+              setStarted(true);
+            }}
+            aria-label={`Start the ${tour.title} virtual tour`}
+            className="group absolute inset-0 w-full h-full"
+          >
+            <img src={tour.poster} alt="" className="w-full h-full object-cover" />
+            <span className="absolute inset-0 bg-black/25 group-hover:bg-black/40 transition-colors flex items-center justify-center">
+              <span className="flex items-center gap-2 rounded-full bg-earth-dark px-6 py-3 font-semibold text-white shadow-lg">
+                <PlayCircle className="w-6 h-6" /> Start tour
+              </span>
+            </span>
+          </a>
+        )}
+      </div>
+      <div className="flex flex-col items-start gap-3 p-6 md:p-8">
+        <p className="flex items-center gap-1.5 text-xs font-bold uppercase tracking-widest text-earth-accent">
+          <Globe className="w-3.5 h-3.5" /> Museum Day {tour.year} · 360° tour
+        </p>
+        <h2 className="font-serif text-3xl font-medium text-earth-dark">{tour.title}</h2>
+        <p className="text-earth-dark/70">{tour.description}</p>
+        <a
+          href={tour.url}
+          target="_blank"
+          rel="noopener noreferrer"
+          className="mt-2 inline-flex items-center gap-2 py-2 text-sm font-semibold text-earth-dark underline underline-offset-4 hover:text-earth-accent transition-colors"
+        >
+          Open full screen <ExternalLink className="w-4 h-4" />
+        </a>
+      </div>
+    </article>
+  );
+}
 
 export function VirtualTours() {
   const toursSchema = {
@@ -12,15 +71,15 @@ export function VirtualTours() {
     "mainEntity": {
       "@type": "ItemList",
       "itemListElement": [
-        {
+        ...MUSEUM_DAY_TOURS.map((tour, index) => ({
           "@type": "ListItem",
-          "position": 1,
+          "position": index + 1,
           "item": {
             "@type": "VisualArtwork",
-            "name": "Pre-Colonial History Exhibition",
-            "image": "https://images.unsplash.com/photo-1582555172866-f73bb12a2ab3?auto=format&fit=crop&q=80"
+            "name": tour.title,
+            "url": tour.url
           }
-        },
+        })),
         ...[
           { title: "Independence Monument Pavilion", img: "https://images.unsplash.com/photo-1566127444941-8e12530db1ca?auto=format&fit=crop&q=80" },
           { title: "Kasubi Tombs Virtual Reconstruction", img: "https://images.unsplash.com/photo-1498623116890-37e912163d5d?auto=format&fit=crop&q=80" },
@@ -28,7 +87,7 @@ export function VirtualTours() {
           { title: "Wildlife & Ethnology Hall", img: "https://images.unsplash.com/photo-1518998053901-5362df5b91ce?auto=format&fit=crop&q=80" }
         ].map((tour, index) => ({
           "@type": "ListItem",
-          "position": index + 2,
+          "position": index + MUSEUM_DAY_TOURS.length + 1,
           "item": {
             "@type": "VisualArtwork",
             "name": tour.title,
@@ -60,29 +119,7 @@ export function VirtualTours() {
         </div>
 
         <div className="grid grid-cols-1 lg:grid-cols-2 gap-12">
-          {/* Featured Tour */}
-          <div className="lg:col-span-2 group relative rounded-[40px] overflow-hidden aspect-[16/9] lg:aspect-[21/9] bg-black shadow-2xl flex flex-col">
-            <iframe 
-              src="https://realevr.com/MUSEUM%20FAIR/" 
-              title="Museum Fair Virtual Tour"
-              className="w-full h-full border-0 absolute inset-0 z-10"
-              allow="accelerometer; autoplay; encrypted-media; gyroscope; picture-in-picture; xr-spatial-tracking" 
-              allowFullScreen
-            ></iframe>
-            {/* Overlay that lets user click to start interaction (avoids scroll stealing when embedded) */}
-            <div className="absolute inset-0 bg-gradient-to-t from-earth-dark/90 via-earth-dark/20 to-transparent p-10 flex flex-col justify-end text-warm-white pointer-events-none z-20 transition-opacity duration-500 hover:opacity-0">
-              <div className="flex gap-4 mb-4">
-                <span className="flex items-center gap-1.5 text-xs font-bold uppercase tracking-widest bg-earth-accent/80 backdrop-blur px-3 py-1.5 rounded-full">
-                  <Globe className="w-3 h-3" /> 360° VR
-                </span>
-                <span className="flex items-center gap-1.5 text-xs font-bold uppercase tracking-widest bg-white/20 backdrop-blur px-3 py-1.5 rounded-full">
-                  <Headphones className="w-3 h-3" /> Immersive Mode
-                </span>
-              </div>
-              <h2 className="font-serif text-4xl md:text-5xl font-medium mb-3">Museum Fair Virtual Tour</h2>
-              <p className="max-w-2xl text-warm-white/80 line-clamp-2">Explore the digital exhibition seamlessly right from your browser.</p>
-            </div>
-          </div>
+          {MUSEUM_DAY_TOURS.map((tour) => <MuseumDayTour key={tour.year} tour={tour} />)}
 
           {/* Standard Tours */}
           {[
