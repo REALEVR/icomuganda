@@ -23,7 +23,8 @@ Do not guess opening hours, prices, event dates or contact details. If you are n
 
 export type ChatResult = {
   status: number;
-  body: { text: string; audio: string | null } | { error: string };
+  // aiAvailable: false tells the browser to use its prepared answers instead.
+  body: { text: string; audio: string | null } | { aiAvailable: false } | { error: string };
   headers?: Record<string, string>;
 };
 
@@ -133,10 +134,7 @@ export async function handleChat(rawBody: string, ip: string): Promise<ChatResul
   if (typeof parsed === "string") return { status: 400, body: { error: parsed } };
 
   const apiKey = process.env.GEMINI_API_KEY;
-  if (!apiKey) {
-    console.error("GEMINI_API_KEY is not set, so the chat assistant cannot reply.");
-    return { status: 503, body: { error: "The assistant is not available right now." } };
-  }
+  if (!apiKey) return { status: 200, body: { aiAvailable: false } };
 
   // Gemini expects a conversation to open with the user, not our greeting.
   const firstUserTurn = parsed.history.findIndex((m) => m.role === "user");
