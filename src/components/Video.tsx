@@ -18,7 +18,7 @@ export function Video({ id, title, by }: { id: string; title: string; by: string
           />
         ) : (
           <button type="button" onClick={() => setPlaying(true)} aria-label={`Play video: ${title}`} className="group absolute inset-0 h-full w-full">
-            <img src={`https://i.ytimg.com/vi/${id}/hqdefault.jpg`} alt="" loading="lazy" className="h-full w-full object-cover" />
+            <img src={`https://i.ytimg.com/vi/${id}/hqdefault.jpg`} alt="" loading="lazy" onError={(e) => e.currentTarget.remove()} className="h-full w-full object-cover" />
             <span className="absolute bottom-4 left-4 flex size-14 items-center justify-center rounded-full bg-white text-ink transition-colors group-hover:bg-sand">
               <Play aria-hidden="true" className="size-6 translate-x-0.5 fill-current" />
             </span>

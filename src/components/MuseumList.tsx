@@ -1,3 +1,4 @@
+import { useState } from "react";
 import { Link } from "react-router-dom";
 import { ArrowRight } from "lucide-react";
 import type { Museum } from "../data/museums";
@@ -6,10 +7,11 @@ import { StatusText } from "./ui";
 
 /** Logo on a plain plate, so every museum gets the same dignity whatever art it sent. */
 export function LogoPlate({ museum, className = "" }: { museum: Museum; className?: string }) {
+  const [failed, setFailed] = useState(false); // a listing's logo can disappear; show its initial instead
   return (
     <span className={`flex items-center justify-center overflow-hidden rounded-photo border border-line bg-white p-2 ${className}`}>
-      {museum.logo || museum.img ? (
-        <img src={museum.logo || museum.img} alt="" loading="lazy" className="max-h-full max-w-full object-contain" />
+      {(museum.logo || museum.img) && !failed ? (
+        <img src={museum.logo || museum.img} alt="" loading="lazy" onError={() => setFailed(true)} className="max-h-full max-w-full object-contain" />
       ) : (
         <span aria-hidden="true" className="display display-md text-icom">{museum.name.charAt(0)}</span>
       )}

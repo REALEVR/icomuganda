@@ -50,6 +50,7 @@ export default function App() {
             <Route path="shop" element={<Shop />} />
             <Route path="contact" element={<Contact />} />
             <Route path="game" element={<Game />} />
+            <Route path="game/:id" element={<Game />} />
             {/* Addresses the old menu linked to. */}
             <Route path="visit" element={<Navigate to="/museums" replace />} />
             <Route path="whats-on" element={<Navigate to="/events" replace />} />

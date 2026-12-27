@@ -143,8 +143,8 @@ const TOPICS: Topic[] = [
     match: /\b(game|quiz|play|leaderboard)\b/,
     weight: 3,
     answer: () => ({
-      text: "Try our object quiz: six objects from the Museum Fair, six questions. Anyone can play. Sign in with Google at the end if you want to save your score.",
-      links: [{ label: "Object quiz", href: "/game" }],
+      text: "We have two quizzes: one about famous museums around the world, and one about objects from the Museum Fair. Anyone can play. Sign in with Google at the end if you want to save your score.",
+      links: [{ label: "Museums of the world", href: "/game/world" }, { label: "Object quiz", href: "/game/objects" }],
     }),
   },
   {

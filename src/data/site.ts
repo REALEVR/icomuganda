@@ -20,7 +20,7 @@ export const MENU: { title: string; pages: SitePage[] }[] = [
       { label: "Museums", to: "/museums", hint: "Hours, admission, places to visit, directory" },
       { label: "Virtual tours", to: "/virtual-tours", hint: "Walk both Museum Fairs in 360°, VR" },
       { label: "Photo gallery", to: "/media", hint: "Pictures and video from the fairs, media" },
-      { label: "Object quiz", to: "/game", hint: "Name the object, play a game, leaderboard" },
+      { label: "Quizzes", to: "/game", hint: "Play a game, museums of the world, name the object, leaderboard" },
     ],
   },
   {

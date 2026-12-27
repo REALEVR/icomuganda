@@ -15,7 +15,7 @@ export function MemberDashboard({ user }: { user: User }) {
   const firstName = user.displayName?.split(" ")[0] || "Account";
   const links = [
     { to: "/membership", label: "Apply for ICOM membership" },
-    { to: "/game", label: "Object quiz" },
+    { to: "/game", label: "Quizzes" },
     ...(isNetworkAdmin(user) ? [{ to: "/admin/museums", label: "Review museum applications" }] : []),
   ];
 
