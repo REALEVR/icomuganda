@@ -1,39 +1,49 @@
-import { Outlet } from "react-router-dom";
+import { Suspense, lazy, useEffect, useState } from "react";
+import { Outlet, useLocation } from "react-router-dom";
+import type { User } from "firebase/auth";
 import { Navbar } from "./Navbar";
 import { Footer } from "./Footer";
-import { Chatbot } from "../Chatbot";
-import { MemberDashboard } from "../MemberDashboard";
-import { HolidaySnow } from "../HolidaySnow";
-import { useEffect, useState } from "react";
-import { User } from 'firebase/auth';
-import { initAuth } from "../../lib/auth";
 import { isNetworkAdmin } from "../../lib/admin";
+
+// Loaded after the page itself, so they never hold up the first view.
+const Chatbot = lazy(() => import("../Chatbot").then((m) => ({ default: m.Chatbot })));
+const MemberDashboard = lazy(() => import("../MemberDashboard").then((m) => ({ default: m.MemberDashboard })));
 
 export function Layout() {
   const [user, setUser] = useState<User | null>(null);
+  const { pathname } = useLocation();
 
   useEffect(() => {
-    const unsubscribe = initAuth((authedUser) => {
-      setUser(authedUser);
-    }, () => {
-      setUser(null);
+    let unsubscribe: (() => void) | undefined;
+    let left = false;
+    import("../../lib/auth").then(({ initAuth }) => {
+      if (!left) unsubscribe = initAuth(setUser, () => setUser(null));
     });
-
     return () => {
-      if (unsubscribe) unsubscribe();
+      left = true;
+      unsubscribe?.();
     };
   }, []);
 
+  // Braces matter: newer browsers return a promise from scrollTo, which React would take for a cleanup function.
+  useEffect(() => {
+    window.scrollTo({ top: 0, behavior: "instant" });
+  }, [pathname]);
+
   return (
-    <div className="min-h-screen flex flex-col">
-      <HolidaySnow />
-      <Navbar user={user} isAdmin={isNetworkAdmin(user)} />
-      <main className="flex-1 pt-[var(--header-offset,147px)]">
-        <Outlet />
+    <div className="flex min-h-screen flex-col">
+      <a href="#main" className="btn btn-primary fixed top-2 left-2 z-50 -translate-y-24 focus:translate-y-0">Skip to content</a>
+      <Navbar isAdmin={isNetworkAdmin(user)} />
+      <main id="main" tabIndex={-1} className="flex-1 outline-none">
+        <Suspense fallback={<div className="min-h-screen" role="status"><span className="sr-only">Loading</span></div>}>
+          <Outlet />
+        </Suspense>
       </main>
-      <Chatbot />
-      {user && <MemberDashboard user={user} />}
       <Footer />
+      <Suspense fallback={null}>
+        <Chatbot />
+        {user && <MemberDashboard user={user} />}
+      </Suspense>
     </div>
   );
 }

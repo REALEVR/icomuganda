@@ -1,67 +1,49 @@
 import { useEffect, useState } from "react";
-import { collection, query, orderBy, limit, getDocs } from "firebase/firestore";
-import { db } from "../lib/firebase";
 import { User } from "firebase/auth";
+import { collection, getDocs, limit, orderBy, query } from "firebase/firestore";
+import { db } from "../lib/firebase";
+import { cn } from "../lib/utils";
 
-interface LeaderboardProps {
-  user: User | null;
+interface Player {
+  id: string;
+  displayName?: string;
+  score: number;
 }
 
-export function Leaderboard({ user }: LeaderboardProps) {
-  const [leaderboard, setLeaderboard] = useState<any[]>([]);
-  const [loading, setLoading] = useState(true);
+/** Top ten scores. The database shows these to signed-in players only. */
+export function Leaderboard({ user, refresh }: { user: User; refresh: number | null }) {
+  const [players, setPlayers] = useState<Player[] | null>(null);
+  const [failed, setFailed] = useState(false);
 
   useEffect(() => {
-    const fetchLeaderboard = async () => {
-      try {
-        const q = query(collection(db, "users"), orderBy("score", "desc"), limit(10));
-        const querySnapshot = await getDocs(q);
-        const topUsers: any[] = [];
-        querySnapshot.forEach((d) => {
-          topUsers.push({ id: d.id, ...d.data() });
-        });
-        setLeaderboard(topUsers);
-      } catch (err) {
-        console.error("Failed to fetch leaderboard", err);
-      } finally {
-        setLoading(false);
-      }
-    };
-    fetchLeaderboard();
-  }, [user]);
-
-  if (loading) {
-    return (
-      <div className="mt-16 w-full animate-in fade-in slide-in-from-bottom-4 duration-700">
-        <h3 className="text-3xl font-serif text-earth-dark mb-6 text-center">Top Explorers</h3>
-        <div className="bg-white rounded-3xl p-8 shadow-lg border border-stone text-center text-earth-muted">
-          Loading leaderboard...
-        </div>
-      </div>
-    );
-  }
+    getDocs(query(collection(db, "users"), orderBy("score", "desc"), limit(10)))
+      .then((snap) => setPlayers(snap.docs.map((d) => ({ id: d.id, ...(d.data() as Omit<Player, "id">) }))))
+      .catch((err) => {
+        console.error("Could not load the leaderboard", err);
+        setFailed(true);
+      });
+  }, [user, refresh]);
 
   return (
-    <div className="mt-16 w-full animate-in fade-in slide-in-from-bottom-4 duration-700">
-      <h3 className="text-3xl font-serif text-earth-dark mb-6 text-center">Top Explorers</h3>
-      <div className="bg-white rounded-3xl shadow-lg border border-stone overflow-hidden">
-        <div className="divide-y divide-stone">
-          {leaderboard.map((player, index) => (
-            <div key={player.id} className={`flex items-center justify-between p-4 px-6 md:px-8 ${user && player.uid === user.uid ? 'bg-stone/50' : ''}`}>
-              <div className="flex items-center gap-4">
-                <div className={`w-8 h-8 flex items-center justify-center rounded-full font-bold text-sm ${index === 0 ? 'bg-yellow-400 text-yellow-900' : index === 1 ? 'bg-slate-300 text-slate-800' : index === 2 ? 'bg-amber-600 text-amber-50' : 'bg-stone text-earth-muted'}`}>
-                  {index + 1}
-                </div>
-                <div className="font-semibold text-earth-dark">{player.displayName || "Player"}</div>
-              </div>
-              <div className="font-black text-earth-accent">{player.score} pts</div>
-            </div>
+    <section>
+      <h2 className="display display-md mb-5">Leaderboard</h2>
+      {failed ? (
+        <p className="text-slate">The leaderboard isn't available right now.</p>
+      ) : !players ? (
+        <p role="status" className="text-slate">Loading scores</p>
+      ) : players.length === 0 ? (
+        <p className="text-slate">No scores yet. Yours could be the first.</p>
+      ) : (
+        <ol className="border-t border-ink">
+          {players.map((player, i) => (
+            <li key={player.id} className={cn("flex min-h-13 items-center gap-4 border-b border-line px-2", player.id === user.uid && "bg-wall font-semibold")}>
+              <span className="w-7 text-slate">{i + 1}</span>
+              <span className="min-w-0 flex-1 truncate">{player.displayName || "Player"}{player.id === user.uid && " (you)"}</span>
+              <span>{player.score}</span>
+            </li>
           ))}
-          {leaderboard.length === 0 && (
-            <div className="p-8 text-center text-earth-muted">No scores yet.</div>
-          )}
-        </div>
-      </div>
-    </div>
+        </ol>
+      )}
+    </section>
   );
 }

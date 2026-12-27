@@ -1,5 +1,8 @@
-import { Heart, Landmark, Smartphone } from "lucide-react";
 import { SEO } from "../components/SEO";
+import { Field, SubmitButton, fieldGrid } from "../components/form";
+import { PageIntro, Photo } from "../components/ui";
+import { EMAIL } from "../data/site";
+
 
 const BANK_DETAILS_CONFIRMED = false;
 const BANK_NAME = "[Bank name to be confirmed]";
@@ -16,160 +19,98 @@ const PLEDGE_AUTORESPONSE = DETAILS_CONFIRMED
   ? `Thank you for your pledge to ICOM Uganda. Please send your donation using the details on our Donate page (https://www.icomuganda.com/donate): Bank Transfer — Bank: ${BANK_NAME}, Account Name: ${BANK_ACCOUNT_NAME}, Account Number: ${BANK_ACCOUNT_NUMBER}. Mobile Money — Number: ${MOMO_NUMBER}, Registered to: ${MOMO_NAME}. Once your payment is complete, reply to this email with a confirmation and our team will record your pledge as fulfilled.`
   : "Thank you for your pledge to ICOM Uganda. Our team will reply with payment details so you can complete your donation. Please do not send any money until you hear from us at icomuganda@gmail.com.";
 
+const SUPPORTS = [
+  ["Preservation", "Tools and technology to digitise fragile archives before they are lost."],
+  ["Regional museums", "Support for museums outside the capital."],
+  ["Education", "Online learning material for young people in Uganda."],
+];
+
 export function Donate() {
-  const donateSchema = {
-    "@context": "https://schema.org",
-    "@type": "WebPage",
-    "name": "Donate & Support | ICOM Uganda",
-    "description": "Your donation directly enables the digitization of artifacts, support for regional museums, and continuous educational programs.",
-    "url": typeof window !== 'undefined' ? window.location.href : '',
-    "potentialAction": {
-      "@type": "DonateAction",
-      "recipient": {
-        "@type": "Organization",
-        "name": "ICOM Uganda"
-      }
-    }
-  };
-
+  const origin = typeof window !== "undefined" ? window.location.origin : "";
   return (
-    <div className="bg-warm-white min-h-screen text-earth-dark py-20 px-6">
-      <SEO 
-        title="Donate & Support | ICOM Uganda" 
-        description="Your donation directly enables the digitization of artifacts, support for regional museums, and continuous educational programs." 
-        schema={donateSchema}
-        breadcrumbs={[
-          { name: "Home", url: typeof window !== 'undefined' ? window.location.origin : '' },
-          { name: "Donate", url: typeof window !== 'undefined' ? `${window.location.origin}/donate` : '' }
-        ]}
+    <>
+      <SEO
+        title="Donate | ICOM Uganda"
+        description="Pledge a gift to ICOM Uganda. Donations support digitisation, regional museums and learning programmes."
+        schema={{
+          "@context": "https://schema.org",
+          "@type": "WebPage",
+          name: "Donate | ICOM Uganda",
+          url: `${origin}/donate`,
+          potentialAction: { "@type": "DonateAction", recipient: { "@type": "Organization", name: "ICOM Uganda" } },
+        }}
+        breadcrumbs={[{ name: "Home", url: origin }, { name: "Donate", url: `${origin}/donate` }]}
       />
-      <div className="container mx-auto max-w-6xl">
-        <div className="grid grid-cols-1 lg:grid-cols-2 gap-16 items-start">
-          <div>
-            <p className="uppercase tracking-[0.2em] text-sm font-semibold mb-4 text-earth-accent">Make an Impact</p>
-            <h1 className="font-serif text-5xl md:text-7xl font-semibold mb-8">Support Our <br /> Heritage</h1>
-            <p className="text-lg text-earth-dark/70 mb-10 max-w-lg leading-relaxed">
-              Your donation directly enables the digitization of artifacts, support for regional museums, and continuous educational programs reaching communities across the globe.
-            </p>
-            <div className="flex flex-col gap-6 mb-12">
-              <div className="flex items-start gap-4">
-                <div className="w-12 h-12 rounded-full bg-earth-accent/20 flex items-center justify-center text-earth-accent flex-shrink-0">
-                  <Heart className="w-5 h-5" />
-                </div>
-                <div>
-                  <h3 className="font-bold text-lg mb-1 text-earth-dark">Preservation</h3>
-                  <p className="text-earth-dark/60 text-sm">Funding tools and tech to digitize vulnerable archives.</p>
-                </div>
-              </div>
-              <div className="flex items-start gap-4">
-                <div className="w-12 h-12 rounded-full bg-earth-accent/20 flex items-center justify-center text-earth-accent flex-shrink-0">
-                  <Heart className="w-5 h-5" />
-                </div>
-                <div>
-                  <h3 className="font-bold text-lg mb-1 text-earth-dark">Education</h3>
-                  <p className="text-earth-dark/60 text-sm">Building e-learning resources for Uganda's youth.</p>
-                </div>
-              </div>
-            </div>
+      <PageIntro title="Give the past a future">
+        <p>Your gift helps museums in Uganda care for what they hold and open it to more people.</p>
+      </PageIntro>
 
-            <h2 className="font-serif text-2xl font-medium mb-5">Ways to Give</h2>
-            <div className="flex flex-col gap-4">
-              <div className="bg-stone/30 border border-earth-dark/10 rounded-3xl p-6">
-                <div className="flex items-center gap-3 mb-3">
-                  <Landmark className="w-5 h-5 text-earth-accent" />
-                  <h3 className="font-bold text-earth-dark">Bank Transfer</h3>
-                  {!BANK_DETAILS_CONFIRMED && (
-                    <span className="text-[10px] uppercase tracking-widest font-bold bg-amber-100 text-amber-800 px-2 py-0.5 rounded-full">
-                      To be confirmed
-                    </span>
-                  )}
-                </div>
-                <dl className="text-sm text-earth-dark/80 space-y-1">
-                  <div className="flex gap-2"><dt className="font-semibold w-28 shrink-0">Bank</dt><dd>{BANK_NAME}</dd></div>
-                  <div className="flex gap-2"><dt className="font-semibold w-28 shrink-0">Account name</dt><dd>{BANK_ACCOUNT_NAME}</dd></div>
-                  <div className="flex gap-2"><dt className="font-semibold w-28 shrink-0">Account number</dt><dd>{BANK_ACCOUNT_NUMBER}</dd></div>
-                </dl>
+      <div className="wrap grid gap-14 pb-24 lg:grid-cols-12 lg:gap-8 lg:pb-32">
+        <div className="lg:col-span-6">
+          <Photo name="gourd-talk" alt="Two visitors talk with a curator over a gourd and a carved tray" eager className="aspect-[4/3]" />
+          <dl className="mt-10 border-t border-ink">
+            {SUPPORTS.map(([title, copy]) => (
+              <div key={title} className="grid gap-x-8 gap-y-1 border-b border-line py-5 sm:grid-cols-[11rem_1fr]">
+                <dt className="font-semibold">{title}</dt>
+                <dd className="text-slate">{copy}</dd>
               </div>
+            ))}
+          </dl>
 
-              <div className="bg-stone/30 border border-earth-dark/10 rounded-3xl p-6">
-                <div className="flex items-center gap-3 mb-3">
-                  <Smartphone className="w-5 h-5 text-earth-accent" />
-                  <h3 className="font-bold text-earth-dark">Mobile Money (MTN / Airtel)</h3>
-                  {!MOMO_DETAILS_CONFIRMED && (
-                    <span className="text-[10px] uppercase tracking-widest font-bold bg-amber-100 text-amber-800 px-2 py-0.5 rounded-full">
-                      To be confirmed
-                    </span>
-                  )}
-                </div>
-                <dl className="text-sm text-earth-dark/80 space-y-1">
-                  <div className="flex gap-2"><dt className="font-semibold w-28 shrink-0">Number</dt><dd>{MOMO_NUMBER}</dd></div>
-                  <div className="flex gap-2"><dt className="font-semibold w-28 shrink-0">Registered to</dt><dd>{MOMO_NAME}</dd></div>
-                </dl>
-              </div>
+          {(BANK_DETAILS_CONFIRMED || MOMO_DETAILS_CONFIRMED) && <h2 className="display display-md mt-14 mb-6">Ways to pay</h2>}
+          {BANK_DETAILS_CONFIRMED && (
+            <PaymentDetails title="Bank transfer" rows={[["Bank", BANK_NAME], ["Account name", BANK_ACCOUNT_NAME], ["Account number", BANK_ACCOUNT_NUMBER]]} />
+          )}
+          {MOMO_DETAILS_CONFIRMED && (
+            <PaymentDetails title="Mobile money (MTN or Airtel)" rows={[["Number", MOMO_NUMBER], ["Registered to", MOMO_NAME]]} />
+          )}
+        </div>
 
-              {!DETAILS_CONFIRMED && (
-                <p className="text-xs text-earth-muted">
-                  These payment details are being finalized. In the meantime, email{" "}
-                  <a href="mailto:icomuganda@gmail.com" className="underline hover:text-earth-accent">icomuganda@gmail.com</a>{" "}
-                  to arrange your donation directly.
-                </p>
-              )}
-            </div>
-          </div>
-
-          <form action="https://formsubmit.co/icomuganda@gmail.com" method="POST" className="bg-stone/30 rounded-[40px] border border-earth-dark/10 text-earth-dark p-8 md:p-12">
+        <div className="lg:col-span-5 lg:col-start-8">
+          <form action={`https://formsubmit.co/${EMAIL}`} method="POST" className="bg-wall p-6 sm:p-10 lg:sticky lg:top-30">
             <input type="hidden" name="_subject" value="New Donation Pledge (ICOM Uganda)" />
-            <input
-              type="hidden"
-              name="_autoresponse"
-              value={PLEDGE_AUTORESPONSE}
-            />
-
-            <h2 className="font-serif text-3xl font-medium mb-2">Pledge a Donation</h2>
-            <p className="text-sm text-earth-dark/60 mb-8">Let us know a donation is on its way so we can follow up and say thank you — this form doesn't process payment itself.</p>
-
-            <div className="space-y-6 mb-8">
-              <div>
-                <label className="block text-xs uppercase tracking-widest text-earth-muted font-bold mb-2">Amount (USD/UGX)</label>
-                <input type="text" name="Amount" placeholder="e.g. 50 USD" required className="w-full bg-white border border-stone rounded-xl px-4 py-3 focus:outline-none focus:ring-2 focus:ring-earth-accent/50" />
-              </div>
-
-              <div>
-                <label className="block text-xs uppercase tracking-widest text-earth-muted font-bold mb-2">Your Name</label>
-                <input type="text" name="Name" placeholder="Full Name" required className="w-full bg-white border border-stone rounded-xl px-4 py-3 focus:outline-none focus:ring-2 focus:ring-earth-accent/50" />
-              </div>
-
-              <div>
-                <label className="block text-xs uppercase tracking-widest text-earth-muted font-bold mb-2">Your Email <span className="normal-case font-normal text-stone-500">(To confirm your pledge)</span></label>
-                <input type="email" name="email" placeholder="example@email.com" required className="w-full bg-white border border-stone rounded-xl px-4 py-3 focus:outline-none focus:ring-2 focus:ring-earth-accent/50" />
-              </div>
-
-              <div>
-                <label className="block text-xs uppercase tracking-widest text-earth-muted font-bold mb-2">Date to Donate</label>
-                <input type="date" name="Date to Donate" required className="w-full bg-white border border-stone rounded-xl px-4 py-3 focus:outline-none focus:ring-2 focus:ring-earth-accent/50" />
-              </div>
-
-              <div>
-                <label className="block text-xs uppercase tracking-widest text-earth-muted font-bold mb-2">Fund Designation</label>
-                <select name="Fund Designation" className="w-full bg-white border border-stone rounded-xl px-4 py-3 focus:outline-none focus:ring-2 focus:ring-earth-accent/50">
-                  <option>General Fund</option>
-                  <option>Digitization Project</option>
-                  <option>Community Grants</option>
-                </select>
-              </div>
-            </div>
-
-            <button type="submit" className="w-full py-4 bg-earth-dark text-white rounded-full font-bold uppercase tracking-widest text-sm hover:bg-earth-accent transition-colors shadow-lg">
-              Pledge Donation
-            </button>
-
-            <p className="text-xs text-center text-earth-muted mt-6">ICOM Uganda is a registered non-profit.{" "}
+            <input type="hidden" name="_autoresponse" value={PLEDGE_AUTORESPONSE} />
+            <h2 className="display display-md">Pledge a donation</h2>
+            <p className="mt-3 mb-7 text-slate">
               {DETAILS_CONFIRMED
-                ? "Use the bank transfer or mobile money details on this page to complete your donation."
-                : "We'll email you payment details to complete your donation."}</p>
+                ? "Tell us a gift is on its way, then pay using the details on this page. No money is taken by this form."
+                : "Nothing is paid on this page. Send your pledge and our team will email you the payment details."}
+            </p>
+            <div className={fieldGrid}>
+              <Field id="amount" label="Amount" hint="UGX or USD" wide><input id="amount" name="Amount" required placeholder="50,000 UGX" className="field" /></Field>
+              <Field id="donor" label="Your name" wide><input id="donor" name="Name" required autoComplete="name" className="field" /></Field>
+              <Field id="donor-email" label="Email" wide><input id="donor-email" type="email" name="email" required autoComplete="email" className="field" /></Field>
+              <Field id="date" label="Date you plan to give"><input id="date" type="date" name="Date to Donate" required className="field" /></Field>
+              <Field id="fund" label="Use it for">
+                <select id="fund" name="Fund Designation" className="field">
+                  <option value="General Fund">General fund</option>
+                  <option value="Digitization Project">Digitisation</option>
+                  <option value="Community Grants">Community grants</option>
+                </select>
+              </Field>
+              <div className="mt-2 sm:col-span-2"><SubmitButton>Send pledge</SubmitButton></div>
+            </div>
+            {!DETAILS_CONFIRMED && (
+              <p className="mt-6 text-base text-slate">
+                Only use payment details sent from <a href={`mailto:${EMAIL}`} className="link">{EMAIL}</a>.
+              </p>
+            )}
           </form>
         </div>
       </div>
+    </>
+  );
+}
+
+function PaymentDetails({ title, rows }: { title: string; rows: string[][] }) {
+  return (
+    <div className="mb-8">
+      <h3 className="font-semibold">{title}</h3>
+      <dl className="mt-2 border-t border-ink">
+        {rows.map(([label, value]) => (
+          <div key={label} className="flex flex-wrap justify-between gap-x-6 border-b border-line py-3"><dt className="text-slate">{label}</dt><dd className="font-medium">{value}</dd></div>
+        ))}
+      </dl>
     </div>
   );
 }

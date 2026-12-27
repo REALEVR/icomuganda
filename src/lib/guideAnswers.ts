@@ -103,7 +103,7 @@ const TOPICS: Topic[] = [
     match: /\b(members?|memberships?|join|icom card|sign up|subscribe)\b/,
     weight: 4,
     answer: () => ({
-      text: "ICOM membership is open to working and retired museum professionals, students in heritage studies, and institutions. Members get international networking, training and events, and free or discounted entry to museums worldwide with the ICOM Card.\n\nTo apply, fill in the form on our Membership page, and email your CV and museum ID to icomuganda@gmail.com. The Board reviews each application and then explains the fees.",
+      text: "ICOM membership is open to working and retired museum professionals, students in heritage studies, and institutions. Members get international networking, training and events, and free or discounted entry to museums worldwide with the ICOM Card.\n\nTo apply, fill in the form on our Membership page and attach your proof of employment, proof of enrolment or CV. The Board reviews each application and then explains the fees.",
       links: [{ label: "Membership", href: "/membership" }, EMAIL],
     }),
   },
@@ -111,8 +111,8 @@ const TOPICS: Topic[] = [
     match: /\b(shop|shopping|buy|purchase|merch\w*|souvenirs?|gifts?|t ?shirts?|shirts?|keychains?|key ?rings?|thermoflasks?|flasks?|bottles?|order)\b/,
     weight: 4,
     answer: () => ({
-      text: "Our Curator's Shop has Museum Fair 2026 T-shirts in black and white, wooden and metallic ICOM keychains, and an ICOM thermoflask. To ask about prices or place an order, message us on WhatsApp.",
-      links: [{ label: "Curator's Shop", href: "/shop" }, WHATSAPP],
+      text: "Our shop has Museum Fair 2026 T-shirts in black and white, wooden and metallic ICOM keychains, and an ICOM Uganda flask. To ask about prices or place an order, message us on WhatsApp.",
+      links: [{ label: "Shop", href: "/shop" }, WHATSAPP],
     }),
   },
   {
@@ -127,8 +127,8 @@ const TOPICS: Topic[] = [
     match: /\b(events?|exhibitions?|museum fair|museum day|imd|fairs?|festivals?|workshops?|what s on|whats on|coming up|happening|programmes?|calendar)\b/,
     weight: 3,
     answer: () => ({
-      text: "Our Events page lists our events and exhibitions, including past ones. International Museum Day is celebrated every year on 18 May, and our Museum Fair is held around it.\n\nFor the next confirmed dates, please email us.",
-      links: [{ label: "Events", href: "/events" }, EMAIL],
+      text: "Our What's on page lists the next dates and looks back at past fairs. International Museum Day is celebrated every year on 18 May, and our Museum Fair is held around it.\n\nFor the next confirmed dates, please email us.",
+      links: [{ label: "What's on", href: "/events" }, EMAIL],
     }),
   },
   {
@@ -143,17 +143,17 @@ const TOPICS: Topic[] = [
     match: /\b(game|quiz|play|leaderboard)\b/,
     weight: 3,
     answer: () => ({
-      text: "Try our Museum Explorer Game: name the famous museum in each picture and climb the leaderboard. You'll need a Google account to play.",
-      links: [{ label: "Play the game", href: "/game" }],
+      text: "Try our object quiz: six objects from the Museum Fair, six questions. Anyone can play. Sign in with Google at the end if you want to save your score.",
+      links: [{ label: "Object quiz", href: "/game" }],
     }),
   },
   {
     match: /\b(photos?|pictures?|images?|gallery|videos?|media|youtube)\b/,
     weight: 3,
     answer: () => ({
-      text: "You'll find photos and video in our Media Gallery, and recordings on our YouTube channel.",
+      text: "You'll find photos and video in our photo gallery, and recordings on our YouTube channel.",
       links: [
-        { label: "Media gallery", href: "/media" },
+        { label: "Photo gallery", href: "/media" },
         { label: "YouTube", href: "https://www.youtube.com/@icomuganda2536" },
       ],
     }),
@@ -162,7 +162,7 @@ const TOPICS: Topic[] = [
     match: /\b(news|articles?|publications?|stories|updates|newsletter)\b/,
     weight: 3,
     answer: () => ({
-      text: "Our latest stories are on the News page. To get updates by email, use the sign-up box at the bottom of any page.",
+      text: "Our latest announcements are on the News page. To get updates by email, use the sign-up box at the bottom of any page.",
       links: [{ label: "News", href: "/news" }],
     }),
   },

@@ -1,18 +1,9 @@
 import { useEffect, useState } from "react";
 import { Link } from "react-router-dom";
-import { motion } from "motion/react";
 import { User } from "firebase/auth";
-import {
-  Check,
-  ExternalLink,
-  Loader2,
-  LogOut,
-  ShieldAlert,
-  ShieldCheck,
-  Trash2,
-  X,
-} from "lucide-react";
 import { SEO } from "../components/SEO";
+import { PageIntro } from "../components/ui";
+import { EMAIL } from "../data/site";
 import { GoogleSignInButton } from "../components/GoogleSignInButton";
 import { googleSignIn, initAuth, logout } from "../lib/auth";
 import { isNetworkAdmin } from "../lib/admin";
@@ -34,6 +25,7 @@ export function AdminMuseums() {
   const [applications, setApplications] = useState<MuseumApplication[]>([]);
   const [museums, setMuseums] = useState<NetworkMuseumRecord[]>([]);
   const [loadingData, setLoadingData] = useState(false);
+  const [error, setError] = useState("");
   const [busyId, setBusyId] = useState<string | null>(null);
 
   useEffect(() => {
@@ -56,12 +48,14 @@ export function AdminMuseums() {
 
   const refresh = async () => {
     setLoadingData(true);
+    setError("");
     try {
       const [apps, live] = await Promise.all([listApplications(), listApprovedMuseums()]);
       setApplications(apps);
       setMuseums(live);
     } catch (err) {
       console.error(err);
+      setError("That didn't work. Check your connection and try again.");
     } finally {
       setLoadingData(false);
     }
@@ -78,6 +72,7 @@ export function AdminMuseums() {
       await refresh();
     } catch (err) {
       console.error(err);
+      setError("That didn't work. Check your connection and try again.");
     } finally {
       setBusyId(null);
     }
@@ -90,6 +85,7 @@ export function AdminMuseums() {
       await refresh();
     } catch (err) {
       console.error(err);
+      setError("That didn't work. Check your connection and try again.");
     } finally {
       setBusyId(null);
     }
@@ -103,6 +99,7 @@ export function AdminMuseums() {
       await refresh();
     } catch (err) {
       console.error(err);
+      setError("That didn't work. Check your connection and try again.");
     } finally {
       setBusyId(null);
     }
@@ -112,46 +109,28 @@ export function AdminMuseums() {
   const reviewed = applications.filter((a) => a.status !== "pending");
 
   return (
-    <div className="bg-warm-white min-h-screen py-16 px-6">
-      <SEO
-        title="Network Admin | ICOM Uganda"
-        description="Review and approve museum applications to the East African Museum Network."
-      />
-      <div className="container mx-auto max-w-5xl">
-        <div className="flex items-center justify-between mb-10 flex-wrap gap-4">
-          <div>
-            <h1 className="font-serif text-4xl text-earth-dark mb-2">Museum Network — Admin</h1>
-            <p className="text-earth-muted">Review applications and manage the public directory.</p>
-          </div>
-          {user && (
-            <button
-              onClick={() => logout()}
-              className="inline-flex items-center gap-2 px-5 py-2.5 rounded-full border border-stone text-earth-dark hover:bg-stone/50 transition-colors text-sm font-semibold"
-            >
-              <LogOut className="w-4 h-4" /> Sign Out
-            </button>
-          )}
-        </div>
+    <>
+      <SEO title="Network admin | ICOM Uganda" description="Review museum applications to the East African Museum Network." />
+      <PageIntro title="Network admin">
+        <p>Review applications and manage the public directory.</p>
+        {user && <button type="button" onClick={() => logout()} className="link mt-3 min-h-11 text-base">Sign out {user.email}</button>}
+      </PageIntro>
 
-        {!authChecked && (
-          <div className="flex items-center justify-center py-24 text-earth-muted">
-            <Loader2 className="w-6 h-6 animate-spin" />
-          </div>
-        )}
-
-        {authChecked && !user && (
-          <div className="max-w-md mx-auto bg-white border border-stone rounded-3xl p-10 text-center shadow-sm">
-            <ShieldAlert className="w-10 h-10 text-earth-accent mx-auto mb-4" />
-            <h2 className="font-serif text-2xl text-earth-dark mb-2">Admin sign-in required</h2>
-            <p className="text-earth-muted text-sm mb-6">
-              Sign in with your ICOM Uganda network admin Google account to review museum applications.
-            </p>
+      <div className="wrap min-h-[50vh] pb-24">
+        {error && <p role="alert" className="mb-8 border-l-4 border-[#a8201a] bg-[#fdeeed] p-5 font-medium">{error}</p>}
+        {!authChecked ? (
+          <p role="status" className="text-slate">Checking your sign-in</p>
+        ) : !user ? (
+          <div className="border-t border-ink pt-8">
+            <p className="mb-6 max-w-[48ch]">Sign in with the ICOM Uganda Google account to review applications.</p>
             <GoogleSignInButton
               isLoading={signingIn}
               onClick={async () => {
                 setSigningIn(true);
                 try {
-                  await googleSignIn();
+                  // The sign-in listener can fire before the access token is ready, so use the result directly.
+                  const result = await googleSignIn();
+                  if (result) setUser(result.user);
                 } catch (err) {
                   console.error(err);
                 } finally {
@@ -160,134 +139,65 @@ export function AdminMuseums() {
               }}
             />
           </div>
-        )}
-
-        {authChecked && user && !admin && (
-          <div className="max-w-md mx-auto bg-white border border-stone rounded-3xl p-10 text-center shadow-sm">
-            <ShieldAlert className="w-10 h-10 text-red-500 mx-auto mb-4" />
-            <h2 className="font-serif text-2xl text-earth-dark mb-2">Not authorized</h2>
-            <p className="text-earth-muted text-sm">
-              {user.email} does not have network admin access. Contact icomuganda@gmail.com if you believe this is an error.
-            </p>
-          </div>
-        )}
-
-        {authChecked && user && admin && (
-          <div className="flex flex-col gap-16">
+        ) : !admin ? (
+          <p className="border-t border-ink pt-8">{user.email} can't review applications. If that's a mistake, contact {EMAIL}.</p>
+        ) : (
+          <div className="grid gap-16">
             <section>
-              <div className="flex items-center gap-3 mb-6">
-                <h2 className="font-serif text-2xl text-earth-dark">Pending Applications</h2>
-                <span className="text-xs font-bold px-3 py-1 rounded-full bg-earth-accent/15 text-earth-accent">
-                  {pending.length}
-                </span>
-              </div>
-
+              <h2 className="display display-md mb-5">Waiting for review ({pending.length})</h2>
               {loadingData ? (
-                <div className="flex justify-center py-12 text-earth-muted"><Loader2 className="w-6 h-6 animate-spin" /></div>
+                <p role="status" className="text-slate">Loading applications</p>
               ) : pending.length === 0 ? (
-                <p className="text-earth-muted text-sm bg-white border border-stone rounded-2xl p-8 text-center">
-                  No pending applications. New museum submissions will appear here for review.
-                </p>
+                <p className="border-t border-ink pt-5 text-slate">Nothing to review. New applications appear here.</p>
               ) : (
-                <div className="grid grid-cols-1 gap-4">
+                <ul className="border-t border-ink">
                   {pending.map((app) => (
-                    <motion.div
-                      key={app.id}
-                      initial={{ opacity: 0, y: 10 }}
-                      animate={{ opacity: 1, y: 0 }}
-                      className="bg-white border border-stone rounded-2xl p-6 shadow-sm flex flex-col md:flex-row md:items-center gap-4 justify-between"
-                    >
-                      <div className="flex-1 min-w-0">
-                        <div className="flex items-center gap-2 flex-wrap mb-1">
-                          <h3 className="font-serif text-xl text-earth-dark">{app.museumName}</h3>
-                          <span className="text-[10px] font-bold uppercase tracking-wider px-2 py-0.5 rounded-full bg-stone text-earth-dark">
-                            {app.country}
-                          </span>
-                          <span className="text-[10px] font-bold uppercase tracking-wider px-2 py-0.5 rounded-full bg-stone text-earth-dark">
-                            {app.culture}
-                          </span>
-                        </div>
-                        <p className="text-sm text-earth-muted line-clamp-2 mb-1">{app.description}</p>
-                        <div className="text-xs text-earth-muted flex items-center gap-3 flex-wrap">
-                          <span>{app.contactName} · {app.contactEmail}</span>
-                          {app.website && (
-                            <a href={app.website} target="_blank" rel="noopener noreferrer" className="inline-flex items-center gap-1 text-earth-accent font-semibold">
-                              Website <ExternalLink className="w-3 h-3" />
-                            </a>
-                          )}
-                        </div>
+                    <li key={app.id} className="grid gap-5 border-b border-line py-6 md:grid-cols-[1fr_auto] md:items-start">
+                      <div className="min-w-0">
+                        <h3 className="display display-sm">{app.museumName}</h3>
+                        <p className="text-slate">{app.region}, {app.country}. {app.culture}</p>
+                        <p className="mt-3 max-w-[70ch]">{app.description}</p>
+                        <p className="mt-3 text-base">
+                          {app.contactName}, <a href={`mailto:${app.contactEmail}`} className="link">{app.contactEmail}</a>
+                          {app.contactPhone && `, ${app.contactPhone}`}
+                          {app.website && <>, <a href={app.website} target="_blank" rel="noopener noreferrer" className="link">website</a></>}
+                        </p>
                       </div>
-                      <div className="flex items-center gap-2 shrink-0">
-                        <button
-                          disabled={busyId === app.id}
-                          onClick={() => handleApprove(app)}
-                          className="inline-flex items-center gap-1.5 px-4 py-2.5 rounded-full bg-earth-dark text-white text-xs font-bold uppercase tracking-widest hover:bg-woven-teal transition-colors disabled:opacity-50"
-                        >
-                          <Check className="w-4 h-4" /> Approve
-                        </button>
-                        <button
-                          disabled={busyId === app.id}
-                          onClick={() => handleReject(app)}
-                          className="inline-flex items-center gap-1.5 px-4 py-2.5 rounded-full border border-stone text-earth-dark text-xs font-bold uppercase tracking-widest hover:bg-stone/50 transition-colors disabled:opacity-50"
-                        >
-                          <X className="w-4 h-4" /> Reject
-                        </button>
+                      <div className="flex gap-3">
+                        <button type="button" disabled={busyId === app.id} onClick={() => handleApprove(app)} className="btn btn-primary disabled:opacity-60">Approve</button>
+                        <button type="button" disabled={busyId === app.id} onClick={() => handleReject(app)} className="btn btn-outline disabled:opacity-60">Reject</button>
                       </div>
-                    </motion.div>
+                    </li>
                   ))}
-                </div>
+                </ul>
               )}
             </section>
 
             <section>
-              <div className="flex items-center gap-3 mb-6">
-                <ShieldCheck className="w-5 h-5 text-earth-accent" />
-                <h2 className="font-serif text-2xl text-earth-dark">Live in Directory</h2>
-                <span className="text-xs font-bold px-3 py-1 rounded-full bg-earth-accent/15 text-earth-accent">
-                  {museums.length}
-                </span>
-                <Link to="/museums" className="ml-auto text-xs font-semibold text-earth-accent uppercase tracking-widest hover:opacity-80">
-                  View public directory →
-                </Link>
-              </div>
-              <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+              <h2 className="display display-md mb-5">In the directory ({museums.length})</h2>
+              <ul className="border-t border-ink">
                 {museums.map((m) => (
-                  <div key={m.id} className="bg-white border border-stone rounded-2xl p-5 flex items-center justify-between gap-4">
-                    <div className="min-w-0">
-                      <h3 className="font-semibold text-earth-dark truncate">{m.name}</h3>
-                      <p className="text-xs text-earth-muted">{m.region}, {m.country} · {m.culture}</p>
-                    </div>
-                    <button
-                      disabled={busyId === m.id}
-                      onClick={() => handleRemove(m.id)}
-                      className="shrink-0 p-2 rounded-full border border-stone text-earth-muted hover:text-red-600 hover:border-red-200 transition-colors disabled:opacity-50"
-                      title="Remove from directory"
-                    >
-                      <Trash2 className="w-4 h-4" />
-                    </button>
-                  </div>
+                  <li key={m.id} className="flex flex-wrap items-center justify-between gap-4 border-b border-line py-4">
+                    <span><Link to={`/museums/${m.id}`} className="link">{m.name}</Link><span className="block text-base text-slate">{m.region}, {m.country}</span></span>
+                    <button type="button" disabled={busyId === m.id} onClick={() => handleRemove(m.id)} aria-label={`Remove ${m.name} from the directory`} className="link min-h-11 !text-[#a8201a]">Remove</button>
+                  </li>
                 ))}
-              </div>
+              </ul>
             </section>
 
             {reviewed.length > 0 && (
               <section>
-                <h2 className="font-serif text-2xl text-earth-dark mb-6">Review History</h2>
-                <div className="grid grid-cols-1 gap-2">
+                <h2 className="display display-md mb-5">Reviewed</h2>
+                <ul className="border-t border-ink">
                   {reviewed.map((app) => (
-                    <div key={app.id} className="bg-white/60 border border-stone rounded-xl px-5 py-3 flex items-center justify-between gap-4 text-sm">
-                      <span className="text-earth-dark font-medium truncate">{app.museumName}</span>
-                      <span className={`text-[10px] font-bold uppercase tracking-widest px-2 py-1 rounded-full ${app.status === "approved" ? "bg-green-100 text-green-700" : "bg-red-100 text-red-700"}`}>
-                        {app.status}
-                      </span>
-                    </div>
+                    <li key={app.id} className="flex justify-between gap-4 border-b border-line py-3"><span>{app.museumName}</span><span className="text-slate">{app.status === "approved" ? "Approved" : "Rejected"}</span></li>
                   ))}
-                </div>
+                </ul>
               </section>
             )}
           </div>
         )}
       </div>
-    </div>
+    </>
   );
 }

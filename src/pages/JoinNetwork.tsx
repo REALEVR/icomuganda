@@ -1,19 +1,10 @@
 import React, { useState } from "react";
 import { Link } from "react-router-dom";
-import { motion } from "motion/react";
-import {
-  Building2,
-  CheckCircle2,
-  Globe2,
-  Landmark,
-  Loader2,
-  Mail,
-  MapPin,
-  ShieldCheck,
-  Sparkles,
-} from "lucide-react";
 import { SEO } from "../components/SEO";
+import { Field, FormSection, SubmitButton, fieldGrid } from "../components/form";
+import { PageIntro, Photo } from "../components/ui";
 import { EAST_AFRICAN_COUNTRIES, MUSEUM_CULTURES } from "../data/museums";
+import { EMAIL } from "../data/site";
 import { submitMuseumApplication } from "../lib/museumNetwork";
 
 const INSTITUTION_TYPES = [
@@ -25,24 +16,6 @@ const INSTITUTION_TYPES = [
   "Digital / Virtual Museum",
   "Gallery",
   "Other",
-];
-
-const STEPS = [
-  {
-    icon: Building2,
-    title: "Register",
-    copy: "Tell us about your museum — country, region, culture, and your official website.",
-  },
-  {
-    icon: ShieldCheck,
-    title: "Get Verified",
-    copy: "An ICOM Uganda network admin reviews your submission for authenticity.",
-  },
-  {
-    icon: Globe2,
-    title: "Go Live",
-    copy: "Your museum is published to the East African Museum Network, linking straight to your own website.",
-  },
 ];
 
 export function JoinNetwork() {
@@ -77,7 +50,7 @@ export function JoinNetwork() {
       // Best-effort email notification to the network admin inbox, mirroring
       // the rest of the site's forms. The Firestore write above is the
       // source of truth for the review queue, so a failure here is silent.
-      fetch("https://formsubmit.co/ajax/icomuganda@gmail.com", {
+      fetch(`https://formsubmit.co/ajax/${EMAIL}`, {
         method: "POST",
         headers: { "Content-Type": "application/json", Accept: "application/json" },
         body: JSON.stringify({
@@ -91,254 +64,99 @@ export function JoinNetwork() {
     } catch (err: any) {
       console.error(err);
       setErrorMessage(
-        "We couldn't submit your application right now. Please try again, or email icomuganda@gmail.com directly."
+        `Your application didn't send. Please try again, or email ${EMAIL}.`
       );
       setStatus("error");
     }
   };
 
-  const schema = {
-    "@context": "https://schema.org",
-    "@type": "WebPage",
-    name: "Register Your Museum | East African Museum Network",
-    description:
-      "Submit your museum for review to join the East African Museum Network — a shared directory of member museums across Uganda, Kenya, Tanzania, Rwanda, and beyond.",
-  };
-
+  const origin = typeof window !== "undefined" ? window.location.origin : "";
   return (
-    <div className="bg-warm-white min-h-screen">
+    <>
       <SEO
-        title="Register Your Museum | East African Museum Network"
-        description="Join the East African Museum Network. Submit your museum for admin review — once approved, your institution is published to the shared directory, categorised by country, region, and culture."
-        schema={schema}
+        title="Register your museum | East African Museum Network"
+        description="Add your museum to the East African Museum Network. ICOM Uganda reviews every application, then lists you by country and subject with a link to your website."
         breadcrumbs={[
-          { name: "Home", url: typeof window !== "undefined" ? window.location.origin : "" },
-          { name: "Museums", url: typeof window !== "undefined" ? `${window.location.origin}/museums` : "" },
-          { name: "Register Your Museum", url: typeof window !== "undefined" ? window.location.href : "" },
+          { name: "Home", url: origin },
+          { name: "Museums", url: `${origin}/museums` },
+          { name: "Register your museum", url: `${origin}/join-network` },
         ]}
       />
+      <PageIntro title="Put your museum on the map">
+        <p>The East African Museum Network is a shared directory. Visitors find you by country and subject, then go straight to your own website.</p>
+      </PageIntro>
 
-      {/* Header */}
-      <div className="bg-earth-dark text-white py-20 px-6 relative overflow-hidden">
-        <div className="absolute inset-0 opacity-10 pointer-events-none" style={{ backgroundImage: 'repeating-linear-gradient(45deg, #fff 0, #fff 2px, transparent 2px, transparent 14px)' }} />
-        <div className="container mx-auto max-w-4xl text-center relative z-10">
-          <div className="inline-flex items-center gap-2 px-4 py-2 rounded-full bg-white/10 border border-white/20 mb-6">
-            <Sparkles className="w-4 h-4 text-earth-accent-bright" />
-            <span className="text-xs font-semibold uppercase tracking-widest">East African Museum Network</span>
-          </div>
-          <h1 className="font-serif text-4xl md:text-6xl font-semibold mb-6">Register Your Museum</h1>
-          <p className="text-white/80 text-lg max-w-2xl mx-auto leading-relaxed">
-            Join a shared, member-only directory where museums across East Africa are discovered by country, region, and culture — each listing linking straight through to your own website.
-          </p>
-        </div>
-      </div>
+      <div className="wrap grid gap-14 pb-24 lg:grid-cols-12 lg:gap-8 lg:pb-32">
+        <aside className="self-start lg:sticky lg:top-30 lg:col-span-4">
+          <Photo name="ateker-visit" alt="Three visitors examine a carved wooden mortar at the Ateker Museum display" eager className="aspect-[4/3]" sizes="(min-width: 1024px) 33vw, 100vw" focus="55% 40%" />
+          <h2 className="display display-sm mt-8">How it works</h2>
+          <ol className="mt-4 list-decimal space-y-2 pl-5 text-slate">
+            <li>Tell us about your museum on this form.</li>
+            <li>ICOM Uganda checks the application by hand.</li>
+            <li>Once approved, your museum appears in the directory.</li>
+          </ol>
+        </aside>
 
-      {/* How it works */}
-      <div className="container mx-auto px-6 -mt-12 relative z-10 mb-16">
-        <div className="grid grid-cols-1 md:grid-cols-3 gap-6 max-w-5xl mx-auto">
-          {STEPS.map((step, i) => (
-            <motion.div
-              key={step.title}
-              initial={{ opacity: 0, y: 20 }}
-              whileInView={{ opacity: 1, y: 0 }}
-              viewport={{ once: true }}
-              transition={{ delay: i * 0.1 }}
-              className="bg-white rounded-3xl border border-stone shadow-lg p-6"
-            >
-              <div className="w-12 h-12 rounded-2xl bg-earth-accent/15 text-earth-accent flex items-center justify-center mb-4">
-                <step.icon className="w-6 h-6" />
-              </div>
-              <div className="text-xs font-bold uppercase tracking-widest text-earth-muted mb-1">Step {i + 1}</div>
-              <h3 className="font-serif text-xl text-earth-dark mb-2">{step.title}</h3>
-              <p className="text-sm text-earth-muted leading-relaxed">{step.copy}</p>
-            </motion.div>
-          ))}
-        </div>
-      </div>
-
-      <div className="container mx-auto px-6 pb-24">
-        <div className="max-w-3xl mx-auto bg-white border border-stone rounded-[32px] p-8 md:p-12 shadow-sm">
+        <div className="lg:col-span-7 lg:col-start-6">
           {status === "done" ? (
-            <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} className="text-center py-10">
-              <div className="w-16 h-16 bg-green-50 text-green-600 rounded-full flex items-center justify-center mx-auto mb-6">
-                <CheckCircle2 className="w-9 h-9" />
-              </div>
-              <h2 className="font-serif text-3xl text-earth-dark mb-3">Application received</h2>
-              <p className="text-earth-muted max-w-md mx-auto leading-relaxed mb-8">
-                Thank you for applying to join the East African Museum Network. An ICOM Uganda admin will review your
-                submission shortly. Once approved, your museum will appear in the{" "}
-                <Link to="/museums" className="text-earth-accent font-semibold underline">public directory</Link>{" "}
-                linking directly to your website.
-              </p>
-              <Link
-                to="/museums"
-                className="inline-flex items-center gap-2 px-8 py-4 rounded-full bg-earth-dark text-white font-semibold hover:bg-woven-teal transition-colors"
-              >
-                Browse the Network
-              </Link>
-            </motion.div>
+            <div role="status" className="border-l-4 border-teal bg-wall p-7 sm:p-10">
+              <h2 className="display display-md">Application received</h2>
+              <p className="mt-4 max-w-[48ch] text-slate">Thank you. ICOM Uganda will review it, and once approved your museum will appear in the public directory with a link to your website.</p>
+              <Link to="/museums" className="btn btn-primary mt-7">See the directory</Link>
+            </div>
           ) : (
-            <form onSubmit={handleSubmit} className="flex flex-col gap-10">
-              <div className="flex flex-col gap-6">
-                <h2 className="font-serif text-2xl font-medium text-earth-dark border-b border-stone pb-2 flex items-center gap-2">
-                  <Landmark className="w-5 h-5 text-earth-accent" /> About your museum
-                </h2>
-                <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-                  <div className="flex flex-col gap-2 md:col-span-2">
-                    <label htmlFor="museumName" className="text-sm font-semibold uppercase tracking-widest text-earth-muted">
-                      Museum Name <span className="text-earth-accent">*</span>
-                    </label>
-                    <input id="museumName" name="museumName" required maxLength={200}
-                      placeholder="e.g. National Museum of Kenya"
-                      className="bg-warm-white border border-stone focus:border-woven-teal focus:ring-1 focus:ring-woven-teal rounded-xl px-4 py-3 outline-none transition-all" />
-                  </div>
-                  <div className="flex flex-col gap-2">
-                    <label htmlFor="country" className="text-sm font-semibold uppercase tracking-widest text-earth-muted">
-                      Country <span className="text-earth-accent">*</span>
-                    </label>
-                    <select id="country" name="country" required defaultValue=""
-                      className="bg-warm-white border border-stone focus:border-woven-teal focus:ring-1 focus:ring-woven-teal rounded-xl px-4 py-3 outline-none transition-all text-earth-dark">
-                      <option value="" disabled>Select country...</option>
-                      {EAST_AFRICAN_COUNTRIES.map((c) => <option key={c} value={c}>{c}</option>)}
+            <form onSubmit={handleSubmit}>
+              <FormSection title="Your museum">
+                <div className={fieldGrid}>
+                  <Field id="museumName" label="Museum name" wide><input id="museumName" name="museumName" required maxLength={200} autoComplete="organization" className="field" /></Field>
+                  <Field id="country" label="Country">
+                    <select id="country" name="country" required defaultValue="" className="field">
+                      <option value="" disabled>Choose one</option>
+                      {EAST_AFRICAN_COUNTRIES.map((c) => <option key={c}>{c}</option>)}
                     </select>
-                  </div>
-                  <div className="flex flex-col gap-2">
-                    <label htmlFor="region" className="text-sm font-semibold uppercase tracking-widest text-earth-muted">
-                      Region / City <span className="text-earth-accent">*</span>
-                    </label>
-                    <input id="region" name="region" required maxLength={100}
-                      placeholder="e.g. Nairobi"
-                      className="bg-warm-white border border-stone focus:border-woven-teal focus:ring-1 focus:ring-woven-teal rounded-xl px-4 py-3 outline-none transition-all" />
-                  </div>
-                  <div className="flex flex-col gap-2">
-                    <label htmlFor="culture" className="text-sm font-semibold uppercase tracking-widest text-earth-muted">
-                      Culture / Category <span className="text-earth-accent">*</span>
-                    </label>
-                    <select id="culture" name="culture" required defaultValue=""
-                      className="bg-warm-white border border-stone focus:border-woven-teal focus:ring-1 focus:ring-woven-teal rounded-xl px-4 py-3 outline-none transition-all text-earth-dark">
-                      <option value="" disabled>Select category...</option>
-                      {MUSEUM_CULTURES.map((c) => <option key={c} value={c}>{c}</option>)}
+                  </Field>
+                  <Field id="region" label="City or region"><input id="region" name="region" required maxLength={100} className="field" /></Field>
+                  <Field id="culture" label="Subject">
+                    <select id="culture" name="culture" required defaultValue="" className="field">
+                      <option value="" disabled>Choose one</option>
+                      {MUSEUM_CULTURES.map((c) => <option key={c}>{c}</option>)}
                     </select>
-                  </div>
-                  <div className="flex flex-col gap-2">
-                    <label htmlFor="type" className="text-sm font-semibold uppercase tracking-widest text-earth-muted">
-                      Institution Type
-                    </label>
-                    <select id="type" name="type" defaultValue="Community / Heritage Site"
-                      className="bg-warm-white border border-stone focus:border-woven-teal focus:ring-1 focus:ring-woven-teal rounded-xl px-4 py-3 outline-none transition-all text-earth-dark">
-                      {INSTITUTION_TYPES.map((t) => <option key={t} value={t}>{t}</option>)}
+                  </Field>
+                  <Field id="type" label="Kind of museum">
+                    <select id="type" name="type" defaultValue="Community / Heritage Site" className="field">
+                      {INSTITUTION_TYPES.map((t) => <option key={t}>{t}</option>)}
                     </select>
-                  </div>
-                  <div className="flex flex-col gap-2 md:col-span-2">
-                    <label htmlFor="description" className="text-sm font-semibold uppercase tracking-widest text-earth-muted">
-                      Description <span className="text-earth-accent">*</span>
-                    </label>
-                    <textarea id="description" name="description" required maxLength={4000} rows={4}
-                      placeholder="What should visitors know about your museum and its collection?"
-                      className="bg-warm-white border border-stone focus:border-woven-teal focus:ring-1 focus:ring-woven-teal rounded-xl px-4 py-3 outline-none transition-all resize-y" />
-                  </div>
+                  </Field>
+                  <Field id="description" label="What should visitors know about it?" wide><textarea id="description" name="description" required maxLength={4000} rows={5} className="field" /></Field>
                 </div>
-              </div>
+              </FormSection>
 
-              <div className="flex flex-col gap-6">
-                <h2 className="font-serif text-2xl font-medium text-earth-dark border-b border-stone pb-2 flex items-center gap-2">
-                  <Globe2 className="w-5 h-5 text-earth-accent" /> Your museum online
-                </h2>
-                <p className="text-xs text-earth-muted -mt-4">
-                  Once approved, your Network listing links directly to your official website — this is how visitors will reach you.
-                </p>
-                <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-                  <div className="flex flex-col gap-2 md:col-span-2">
-                    <label htmlFor="website" className="text-sm font-semibold uppercase tracking-widest text-earth-muted">
-                      Official Website URL <span className="text-earth-accent">*</span>
-                    </label>
-                    <input id="website" name="website" type="url" required
-                      placeholder="https://yourmuseum.org"
-                      className="bg-warm-white border border-stone focus:border-woven-teal focus:ring-1 focus:ring-woven-teal rounded-xl px-4 py-3 outline-none transition-all" />
-                  </div>
-                  <div className="flex flex-col gap-2">
-                    <label htmlFor="imageUrl" className="text-sm font-semibold uppercase tracking-widest text-earth-muted">
-                      Cover Image URL <span className="text-stone-500 font-normal lowercase">(optional)</span>
-                    </label>
-                    <input id="imageUrl" name="imageUrl" type="url"
-                      placeholder="https://.../cover.jpg"
-                      className="bg-warm-white border border-stone focus:border-woven-teal focus:ring-1 focus:ring-woven-teal rounded-xl px-4 py-3 outline-none transition-all" />
-                  </div>
-                  <div className="flex flex-col gap-2">
-                    <label htmlFor="logoUrl" className="text-sm font-semibold uppercase tracking-widest text-earth-muted">
-                      Logo URL <span className="text-stone-500 font-normal lowercase">(optional)</span>
-                    </label>
-                    <input id="logoUrl" name="logoUrl" type="url"
-                      placeholder="https://.../logo.png"
-                      className="bg-warm-white border border-stone focus:border-woven-teal focus:ring-1 focus:ring-woven-teal rounded-xl px-4 py-3 outline-none transition-all" />
-                  </div>
+              <FormSection title="Online" note="Your listing links to your website, so visitors deal with you directly.">
+                <div className={fieldGrid}>
+                  <Field id="website" label="Website" wide><input id="website" name="website" type="url" required placeholder="https://" className="field" /></Field>
+                  <Field id="imageUrl" label="Link to a photo" hint="optional"><input id="imageUrl" name="imageUrl" type="url" placeholder="https://" className="field" /></Field>
+                  <Field id="logoUrl" label="Link to your logo" hint="optional"><input id="logoUrl" name="logoUrl" type="url" placeholder="https://" className="field" /></Field>
                 </div>
-              </div>
+              </FormSection>
 
-              <div className="flex flex-col gap-6">
-                <h2 className="font-serif text-2xl font-medium text-earth-dark border-b border-stone pb-2 flex items-center gap-2">
-                  <Mail className="w-5 h-5 text-earth-accent" /> Contact person
-                </h2>
-                <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-                  <div className="flex flex-col gap-2">
-                    <label htmlFor="contactName" className="text-sm font-semibold uppercase tracking-widest text-earth-muted">
-                      Full Name <span className="text-earth-accent">*</span>
-                    </label>
-                    <input id="contactName" name="contactName" required maxLength={200}
-                      className="bg-warm-white border border-stone focus:border-woven-teal focus:ring-1 focus:ring-woven-teal rounded-xl px-4 py-3 outline-none transition-all" />
-                  </div>
-                  <div className="flex flex-col gap-2">
-                    <label htmlFor="contactEmail" className="text-sm font-semibold uppercase tracking-widest text-earth-muted">
-                      Email <span className="text-earth-accent">*</span>
-                    </label>
-                    <input id="contactEmail" name="contactEmail" type="email" required maxLength={256}
-                      className="bg-warm-white border border-stone focus:border-woven-teal focus:ring-1 focus:ring-woven-teal rounded-xl px-4 py-3 outline-none transition-all" />
-                  </div>
-                  <div className="flex flex-col gap-2 md:col-span-2">
-                    <label htmlFor="contactPhone" className="text-sm font-semibold uppercase tracking-widest text-earth-muted">
-                      Phone <span className="text-stone-500 font-normal lowercase">(optional, incl. country code)</span>
-                    </label>
-                    <input id="contactPhone" name="contactPhone" type="tel" placeholder="+256..."
-                      className="bg-warm-white border border-stone focus:border-woven-teal focus:ring-1 focus:ring-woven-teal rounded-xl px-4 py-3 outline-none transition-all" />
-                  </div>
+              <FormSection title="Contact person">
+                <div className={fieldGrid}>
+                  <Field id="contactName" label="Full name"><input id="contactName" name="contactName" required maxLength={200} autoComplete="name" className="field" /></Field>
+                  <Field id="contactEmail" label="Email"><input id="contactEmail" name="contactEmail" type="email" required maxLength={256} autoComplete="email" className="field" /></Field>
+                  <Field id="contactPhone" label="Phone" hint="optional, with country code" wide><input id="contactPhone" name="contactPhone" type="tel" placeholder="+256" autoComplete="tel" className="field" /></Field>
                 </div>
-              </div>
+                <label className="mt-8 flex gap-4">
+                  <input type="checkbox" id="agree" required className="mt-1 size-5 shrink-0 accent-icom" />
+                  <span>I'm authorised to apply for this museum, and we will follow the ICOM Code of Ethics for Museums as a member of the network.</span>
+                </label>
+              </FormSection>
 
-              <div className="flex flex-col gap-4 bg-warm-white p-6 rounded-2xl border border-stone">
-                <div className="flex gap-4">
-                  <input type="checkbox" id="agree" required
-                    className="mt-1 flex-shrink-0 w-5 h-5 rounded border-stone text-woven-teal focus:ring-woven-teal cursor-pointer" />
-                  <label htmlFor="agree" className="text-sm text-earth-dark cursor-pointer select-none">
-                    I confirm I am authorised to submit this application on behalf of the museum, and I agree to adhere
-                    to the <em>ICOM Code of Ethics for Museums</em> as a member of the Network.
-                  </label>
-                </div>
-              </div>
-
-              {status === "error" && (
-                <div className="text-sm text-red-600 bg-red-50 border border-red-200 rounded-xl px-4 py-3">
-                  {errorMessage}
-                </div>
-              )}
-
-              <button
-                type="submit"
-                disabled={status === "submitting"}
-                className="w-full bg-earth-dark hover:bg-woven-teal text-warm-white font-bold uppercase tracking-widest py-4 rounded-full transition-colors flex items-center justify-center gap-2 shadow-xl disabled:opacity-60 disabled:cursor-not-allowed"
-              >
-                {status === "submitting" ? (
-                  <><Loader2 className="w-4 h-4 animate-spin" /> Submitting...</>
-                ) : (
-                  "Submit for Review"
-                )}
-              </button>
-              <p className="text-xs text-earth-muted text-center -mt-6 flex items-center justify-center gap-1.5">
-                <MapPin className="w-3.5 h-3.5" /> Your listing will only go live after admin approval.
-              </p>
+              {status === "error" && <p role="alert" className="mb-6 font-medium text-[#a8201a]">{errorMessage}</p>}
+              <SubmitButton busy={status === "submitting"}>Send for review</SubmitButton>
             </form>
           )}
         </div>
       </div>
-    </div>
+    </>
   );
 }

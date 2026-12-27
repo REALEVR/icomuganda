@@ -1,214 +1,146 @@
-@import url('https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,500;0,600;0,700;1,400;1,500;1,600&family=Inter:wght@400;500;600;700&family=Lora:ital,wght@0,400;0,500;0,600;0,700;1,400;1,500;1,600;1,700&display=swap');
+@import "@fontsource-variable/ojuju/index.css";
+@import "@fontsource-variable/instrument-sans/index.css";
 @import "tailwindcss";
 
-@font-face {
-    font-family: "Helvetica Regular";
-    src: url("https://db.onlinewebfonts.com/t/a64ff11d2c24584c767f6257e880dc65.eot");
-    src: url("https://db.onlinewebfonts.com/t/a64ff11d2c24584c767f6257e880dc65.eot?#iefix")format("embedded-opentype"),
-    url("https://db.onlinewebfonts.com/t/a64ff11d2c24584c767f6257e880dc65.woff2")format("woff2"),
-    url("https://db.onlinewebfonts.com/t/a64ff11d2c24584c767f6257e880dc65.woff")format("woff"),
-    url("https://db.onlinewebfonts.com/t/a64ff11d2c24584c767f6257e880dc65.ttf")format("truetype"),
-    url("https://db.onlinewebfonts.com/t/a64ff11d2c24584c767f6257e880dc65.svg#Helvetica Regular")format("svg");
-}
-
+/* ------------------------------------------------------------------
+   Colour comes from two places: ICOM's own blue, and the woven strands
+   of the 2026 Museum Fair artwork (loom, teal, sky, sand, coral).
+   ------------------------------------------------------------------ */
 @theme {
-  --font-sans: "Helvetica Neue", Arial, "Helvetica Regular", ui-sans-serif, system-ui, sans-serif;
-  --font-serif: Georgia, "Playfair Display", "Lora", ui-serif, serif;
-  --font-helvetica: "Helvetica Neue", Arial, "Helvetica Regular", ui-sans-serif, system-ui, sans-serif;
+  --font-sans: "Instrument Sans Variable", ui-sans-serif, system-ui, sans-serif;
+  --font-display: "Ojuju Variable", "Instrument Sans Variable", ui-sans-serif, sans-serif;
 
-  --color-warm-white: #FFFFFF;
-  --color-earth-dark: #003f90;       /* ICOM Pantone 287 (Deep Royal Blue / Monogram) */
-  /* ICOM Pantone 660 (Corporate Light Blue, #7390c4) only gives 3.2:1 on white —
-     below the 4.5:1 WCAG AA floor for the small text it's used for sitewide
-     (eyebrows, tags, links, button labels). Darkened to #2f6fb0 for text and
-     interactive elements: 5.2:1 on white, 5.1:1 for white-on-button. The
-     original Pantone value survives as --color-earth-accent-bright below for
-     the few large, bold, on-dark-navy uses (e.g. stat numbers), where 3:1 is
-     the applicable threshold and the lighter tone reads better against navy. */
-  --color-earth-accent: #2f6fb0;
-  --color-earth-accent-bright: #7390c4;
-  --color-earth-muted: #4e6c9a;      /* Harmonious medium navy slate */
-  --color-stone: #ecf1f8;            /* Very light corporate slate-blue */
-  --color-woven-teal: #002554;       /* Safe dark contrast blue */
-  --color-woven-peach: #8da6d1;      /* Crisp brand accent slate */
-  --color-woven-beige: #f3f7fd;      /* Ambient branded soft background */
-  --color-gold: #c9a24b;             /* Reserved premium accent — sparing use only (badges, dividers) */
+  --color-ink: #13222b;
+  --color-slate: #4a5b66;      /* secondary text: 6.9:1 on white */
+  --color-line: #d5dde3;
+  --color-wall: #eef2f5;
+  --color-icom: #003f90;
+  --color-icom-deep: #002b63;
+  --color-loom: #22383d;       /* fair artwork background */
+  --color-teal: #17a6a3;       /* strands only, never small text */
+  --color-sky: #8fdde2;
+  --color-sand: #f7e4c3;
+  --color-coral: #f58f7c;
 
-  --shadow-card: 0 1px 2px rgba(0,31,74,0.04), 0 8px 24px -8px rgba(0,31,74,0.12);
-  --shadow-card-hover: 0 4px 12px rgba(0,31,74,0.08), 0 24px 48px -16px rgba(0,31,74,0.22);
-  --shadow-lift: 0 20px 60px -20px rgba(0,31,74,0.35);
-}
-
-:root {
-  font-family: var(--font-helvetica);
+  --radius-photo: 4px;
 }
 
 html {
   scroll-behavior: smooth;
+  -webkit-text-size-adjust: 100%;
 }
 
-html, body {
+body {
   margin: 0;
-  overflow-x: hidden;
-  background-color: #f0f0f0;
-  @apply text-earth-dark relative;
+  overflow-x: clip; /* not "hidden", which would stop sticky elements sticking */
+  background: #fff;
+  color: var(--color-ink);
+  font-family: var(--font-sans);
+  font-size: 1.0625rem;
+  line-height: 1.6;
 }
 
-::selection {
-  background-color: var(--color-earth-dark);
-  color: var(--color-warm-white);
-}
+::selection { background: var(--color-icom); color: #fff; }
 
 :focus-visible {
-  outline: 2px solid var(--color-earth-accent);
+  outline: 3px solid var(--color-icom);
   outline-offset: 3px;
-  border-radius: 4px;
+  border-radius: 2px;
+}
+.on-dark :focus-visible, .on-dark:focus-visible { outline-color: var(--color-sand); }
+
+h1, h2, h3, h4 { text-wrap: balance; }
+p { text-wrap: pretty; }
+button, [role="button"], summary, label:has(input) { cursor: pointer; }
+button:disabled { cursor: not-allowed; }
+
+@layer components {
+  .wrap { @apply mx-auto w-full max-w-[1440px] px-5 sm:px-8 lg:px-12; }
+
+  .display {
+    font-family: var(--font-display);
+    font-weight: 700;
+    letter-spacing: -0.015em;
+    line-height: 0.98;
+  }
+  .display-xl { font-size: clamp(3rem, 1.6rem + 5.6vw, 7rem); }
+  .display-lg { font-size: clamp(2.5rem, 1.7rem + 3.4vw, 5rem); }
+  .display-md { font-size: clamp(1.75rem, 1.4rem + 1.4vw, 2.75rem); line-height: 1.06; }
+  .display-sm { font-size: clamp(1.375rem, 1.2rem + 0.6vw, 1.75rem); line-height: 1.15; }
+  .lede { font-size: clamp(1.125rem, 1.05rem + 0.4vw, 1.375rem); line-height: 1.5; }
+
+  .btn {
+    @apply inline-flex min-h-12 items-center justify-center gap-2 rounded-md px-6 py-3 text-base font-semibold;
+    transition: background-color .2s, color .2s, border-color .2s;
+  }
+  .btn-primary { @apply bg-icom text-white hover:bg-icom-deep; }
+  .btn-light { @apply bg-white text-ink hover:bg-sand; }
+  .btn-outline { @apply border-2 border-ink/80 text-ink hover:bg-ink hover:text-white; }
+  .btn-outline-light { @apply border-2 border-white/70 text-white hover:bg-white hover:text-ink; }
+
+  .link {
+    @apply font-semibold text-icom underline decoration-2 underline-offset-4;
+    text-decoration-color: color-mix(in srgb, currentColor 35%, transparent);
+    transition: text-decoration-color .2s;
+  }
+  .link:hover { text-decoration-color: currentColor; }
+  .on-dark .link { color: inherit; }
+
+  .field {
+    @apply w-full min-h-12 rounded-md border border-[#8595a0] bg-white px-4 py-3 text-base text-ink placeholder:text-[#647682];
+  }
+  .field:focus { outline: 3px solid var(--color-icom); outline-offset: 0; border-color: transparent; }
+  .label { @apply mb-1.5 block text-[0.9375rem] font-semibold text-ink; }
+  .hint { @apply font-normal text-slate; }
+
+  .chip { @apply inline-flex min-h-11 items-center rounded-md border border-[#8595a0] px-4 text-[0.9375rem] font-medium text-ink hover:border-ink; }
+  .chip[aria-pressed="true"] { @apply border-icom bg-icom text-white; }
+
+  .photo { @apply block w-full rounded-photo object-cover; }
+  .photo.absolute { height: 100%; }
 }
 
-/* Slim, unobtrusive scrollbar that still reads as intentional */
-::-webkit-scrollbar { width: 10px; height: 10px; }
-::-webkit-scrollbar-track { background: transparent; }
-::-webkit-scrollbar-thumb {
-  background: color-mix(in srgb, var(--color-earth-dark) 25%, transparent);
-  border-radius: 999px;
-  border: 2px solid #f0f0f0;
-}
-::-webkit-scrollbar-thumb:hover {
-  background: color-mix(in srgb, var(--color-earth-dark) 45%, transparent);
-}
-
-body::before {
-  content: "";
-  position: fixed;
-  inset: 0;
-  pointer-events: none;
-  z-index: 0;
-  opacity: 0.035;
-  /* Subtle geometric texture — kept faint so it reads as paper grain, not pattern */
-  background-image:
-    linear-gradient(45deg, var(--color-earth-muted) 25%, transparent 25%, transparent 75%, var(--color-earth-muted) 75%, var(--color-earth-muted)),
-    linear-gradient(45deg, var(--color-earth-muted) 25%, transparent 25%, transparent 75%, var(--color-earth-muted) 75%, var(--color-earth-muted));
-  background-size: 60px 60px;
-  background-position: 0 0, 30px 30px;
-}
-
-h1, h2, h3, h4, h5, h6 {
-  @apply font-serif tracking-tight;
-}
-
-.kente-border {
-  height: 6px;
-  width: 100%;
-  background-image: repeating-linear-gradient(
-    90deg,
-    var(--color-woven-teal) 0%, var(--color-woven-teal) 20px,
-    var(--color-warm-white) 20px, var(--color-warm-white) 40px,
-    var(--color-earth-accent-bright) 40px, var(--color-earth-accent-bright) 60px,
-    var(--color-earth-dark) 60px, var(--color-earth-dark) 80px
+/* The selvedge: the finished edge of a cloth, in the fair's four strands. */
+.selvedge {
+  --s: 4px;
+  height: calc(var(--s) * 7);
+  background: linear-gradient(
+    var(--color-coral) 0 calc(var(--s) * 1), transparent 0 calc(var(--s) * 2),
+    var(--color-sand) 0 calc(var(--s) * 3), transparent 0 calc(var(--s) * 4),
+    var(--color-sky) 0 calc(var(--s) * 5), transparent 0 calc(var(--s) * 6),
+    var(--color-teal) 0
   );
 }
 
-/* Reusable "top-end" primitives — new/redesigned sections should reach for
-   these instead of hand-rolling one-off button/card styles, so the site
-   reads as one consistent system as more pages get redesigned. */
-.btn-primary, .btn-accent, .btn-outline {
-  @apply inline-flex items-center justify-center gap-2 rounded-full font-bold uppercase tracking-widest text-xs transition-all duration-300 px-8 py-4;
-}
-.btn-primary {
-  @apply text-white shadow-lg;
-  background-color: var(--color-earth-dark);
-}
-.btn-primary:hover {
-  background-color: var(--color-woven-teal);
-  box-shadow: var(--shadow-lift);
-  transform: translateY(-1px);
-}
-.btn-accent {
-  @apply text-white shadow-lg;
-  background-color: var(--color-earth-accent);
-}
-.btn-accent:hover {
-  background-color: var(--color-earth-dark);
-  transform: translateY(-1px);
-}
-.btn-outline {
-  @apply border bg-transparent;
-  border-color: var(--color-earth-dark);
-  color: var(--color-earth-dark);
-}
-.btn-outline:hover {
-  background-color: var(--color-earth-dark);
-  color: white;
+/* Strands draw themselves in once, like thread being pulled through. */
+.strand { stroke-dasharray: 1; animation: pull 1.6s cubic-bezier(.3, 0, .1, 1) backwards; }
+@keyframes pull { from { stroke-dashoffset: 1; } to { stroke-dashoffset: 0; } }
+.strand-over { animation: over .3s 1.5s backwards; }
+@keyframes over { from { opacity: 0; } }
+
+.object-in { animation: object-in .7s cubic-bezier(.2, .7, .1, 1); }
+@keyframes object-in { from { opacity: 0; transform: scale(1.035); } }
+
+dialog.menu { max-width: none; max-height: none; }
+dialog.menu[open] { animation: menu-in .28s cubic-bezier(.2, .7, .1, 1); }
+@keyframes menu-in { from { opacity: 0; transform: translateY(-12px); } }
+
+.no-scrollbar { scrollbar-width: none; }
+.no-scrollbar::-webkit-scrollbar { display: none; }
+
+.holiday-star { animation: star-fall linear infinite; will-change: transform; }
+@keyframes star-fall {
+  from { transform: translateY(-10vh) rotate(0deg); }
+  to { transform: translateY(105vh) rotate(200deg); }
 }
 
-.card-surface {
-  @apply bg-white rounded-3xl border transition-all duration-300;
-  border-color: var(--color-stone);
-  box-shadow: var(--shadow-card);
-}
-.card-surface:hover {
-  box-shadow: var(--shadow-card-hover);
-  transform: translateY(-2px);
-}
-
-.eyebrow {
-  @apply inline-flex items-center gap-2 text-xs font-bold uppercase tracking-[0.2em];
-}
-
-.section-divider {
-  height: 1px;
-  width: 100%;
-  background: linear-gradient(90deg, transparent, color-mix(in srgb, var(--color-earth-dark) 15%, transparent), transparent);
-}
-
-/* Accessibility: respect the system's reduced-motion preference. The scroll
-   "whileInView" reveals, orbiting museum ring, and marquee strips throughout
-   the site are decorative, not carriers of meaning, so they're safe to
-   shorten to near-instant rather than disabled outright — content still
-   needs to end up fully visible with no animation logic to fight. */
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after {
-    animation-duration: 0.01ms !important;
+    animation-duration: .01ms !important;
+    animation-delay: 0s !important;
     animation-iteration-count: 1 !important;
-    transition-duration: 0.01ms !important;
+    transition-duration: .01ms !important;
     scroll-behavior: auto !important;
   }
-
-  /* Falling snow has no "resting" look worth freezing into — under
-     reduced motion it would just be 18 static glyphs cluttering the
-     screen, so hide it outright instead of letting it freeze mid-fall. */
-  .holiday-snow {
-    display: none;
-  }
+  .holiday-star { display: none; }
 }
-
-/* Seasonal: tasteful, CSS-only snowfall. Fixed behind interactive UI,
-   never intercepts clicks, and uses the site's own cream/gold tokens
-   instead of generic white so it stays on-brand. Delete this block and
-   its two call sites (Layout.tsx, HolidaySnow.tsx) after the holidays. */
-.holiday-snow {
-  position: fixed;
-  inset: 0;
-  z-index: 40;
-  pointer-events: none;
-  overflow: hidden;
-}
-
-.holiday-snow__flake {
-  position: absolute;
-  top: -10%;
-  color: color-mix(in srgb, var(--color-gold) 70%, white);
-  opacity: 0.55;
-  animation: holiday-snow-fall linear infinite;
-  will-change: transform;
-}
-
-@keyframes holiday-snow-fall {
-  0% {
-    transform: translate(0, 0) rotate(0deg);
-  }
-  100% {
-    transform: translate(var(--drift, 0px), 110vh) rotate(360deg);
-  }
-}
-
