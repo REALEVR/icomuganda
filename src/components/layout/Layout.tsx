@@ -4,10 +4,11 @@ import type { User } from "firebase/auth";
 import { Navbar } from "./Navbar";
 import { Footer } from "./Footer";
 import { isNetworkAdmin } from "../../lib/admin";
+import { LoadBoundary, PageDidNotLoad, withRetry } from "../../lib/loading";
 
 // Loaded after the page itself, so they never hold up the first view.
-const Chatbot = lazy(() => import("../Chatbot").then((m) => ({ default: m.Chatbot })));
-const MemberDashboard = lazy(() => import("../MemberDashboard").then((m) => ({ default: m.MemberDashboard })));
+const Chatbot = lazy(() => withRetry(() => import("../Chatbot")).then((m) => ({ default: m.Chatbot })));
+const MemberDashboard = lazy(() => withRetry(() => import("../MemberDashboard")).then((m) => ({ default: m.MemberDashboard })));
 
 export function Layout() {
   const [user, setUser] = useState<User | null>(null);
@@ -16,9 +17,11 @@ export function Layout() {
   useEffect(() => {
     let unsubscribe: (() => void) | undefined;
     let left = false;
-    import("../../lib/auth").then(({ initAuth }) => {
-      if (!left) unsubscribe = initAuth(setUser, () => setUser(null));
-    });
+    withRetry(() => import("../../lib/auth"))
+      .then(({ initAuth }) => {
+        if (!left) unsubscribe = initAuth(setUser, () => setUser(null));
+      })
+      .catch((err) => console.error("Sign-in did not load; the rest of the site still works.", err));
     return () => {
       left = true;
       unsubscribe?.();
@@ -35,15 +38,19 @@ export function Layout() {
       <a href="#main" className="btn btn-primary fixed top-2 left-2 z-50 -translate-y-24 focus:translate-y-0">Skip to content</a>
       <Navbar isAdmin={isNetworkAdmin(user)} />
       <main id="main" tabIndex={-1} className="flex-1 outline-none">
-        <Suspense fallback={<div className="min-h-screen" role="status"><span className="sr-only">Loading</span></div>}>
-          <Outlet />
-        </Suspense>
+        <LoadBoundary key={pathname} fallback={<PageDidNotLoad />}>
+          <Suspense fallback={<div className="min-h-screen" role="status"><span className="sr-only">Loading</span></div>}>
+            <Outlet />
+          </Suspense>
+        </LoadBoundary>
       </main>
       <Footer />
-      <Suspense fallback={null}>
-        <Chatbot />
-        {user && <MemberDashboard user={user} />}
-      </Suspense>
+      <LoadBoundary fallback={null}>
+        <Suspense fallback={null}>
+          <Chatbot />
+          {user && <MemberDashboard user={user} />}
+        </Suspense>
+      </LoadBoundary>
     </div>
   );
 }

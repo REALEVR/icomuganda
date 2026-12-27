@@ -7,11 +7,12 @@ import { lazy, type ComponentType } from "react";
 import { BrowserRouter, Navigate, Routes, Route } from "react-router-dom";
 import { HelmetProvider } from "react-helmet-async";
 import { Layout } from "./components/layout/Layout";
+import { withRetry } from "./lib/loading";
 import { Home } from "./pages/Home";
 
 // Every page but Home downloads when it is first visited.
 const page = (load: () => Promise<Record<string, unknown>>, name: string) =>
-  lazy(() => load().then((module) => ({ default: module[name] as ComponentType })));
+  lazy(() => withRetry(load).then((module) => ({ default: module[name] as ComponentType })));
 
 const About = page(() => import("./pages/About"), "About");
 const Museums = page(() => import("./pages/Museums"), "Museums");
