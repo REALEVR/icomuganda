@@ -86,7 +86,7 @@ const TOPICS: Topic[] = [
     match: /\b(donat\w*|pledges?|support (you|us|your|the)|contribut\w*|bank|account number|mobile money|momo|airtel|mtn)\b/,
     weight: 5,
     answer: () => ({
-      text: "Thank you for wanting to help. Fill in the pledge form on our Donate page and our team will follow up with you by email.\n\nI can't give payment details in this chat. Please only use details shown on the Donate page or sent from icomuganda@gmail.com.",
+      text: "Thank you for wanting to help. Register your email and contact details on our Donate page and our team will email you about how to give.\n\nI can't give payment details in this chat. Please only use details sent from icomuganda@gmail.com.",
       links: [{ label: "Donate", href: "/donate" }, EMAIL],
     }),
   },

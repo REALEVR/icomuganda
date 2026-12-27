@@ -1,14 +1,30 @@
-@import "@fontsource-variable/ojuju/index.css";
-@import "@fontsource-variable/instrument-sans/index.css";
 @import "tailwindcss";
+
+/* Helvetica. Apple devices use the Helvetica Neue they already have. Windows and
+   Android don't have it, so they load TeX Gyre Heros, a Helvetica cut that is free
+   to use on websites (Latin letters only here; licence in assets/fonts).
+   local() asks for the exact font, so no device swaps in a lookalike. */
+@font-face {
+  font-family: "Site Helvetica";
+  src: local("Helvetica Neue"), local("HelveticaNeue"), url("./assets/fonts/heros-regular.woff2") format("woff2");
+  font-weight: 400;
+  font-display: swap;
+}
+@font-face {
+  font-family: "Site Helvetica";
+  src: local("Helvetica Neue Bold"), local("HelveticaNeue-Bold"), url("./assets/fonts/heros-bold.woff2") format("woff2");
+  font-weight: 700;
+  font-display: swap;
+}
 
 /* ------------------------------------------------------------------
    Colour comes from two places: ICOM's own blue, and the woven strands
    of the 2026 Museum Fair artwork (loom, teal, sky, sand, coral).
    ------------------------------------------------------------------ */
 @theme {
-  --font-sans: "Instrument Sans Variable", ui-sans-serif, system-ui, sans-serif;
-  --font-display: "Ojuju Variable", "Instrument Sans Variable", ui-sans-serif, sans-serif;
+  --font-sans: "Site Helvetica", Helvetica, Arial, sans-serif;
+  /* Two weights only, regular and bold. */
+  --font-weight-semibold: 700;
 
   --color-ink: #13222b;
   --color-slate: #4a5b66;      /* secondary text: 6.9:1 on white */
@@ -58,15 +74,14 @@ button:disabled { cursor: not-allowed; }
   .wrap { @apply mx-auto w-full max-w-[1440px] px-5 sm:px-8 lg:px-12; }
 
   .display {
-    font-family: var(--font-display);
     font-weight: 700;
-    letter-spacing: -0.015em;
-    line-height: 0.98;
+    letter-spacing: -0.035em;
+    line-height: 1;
   }
-  .display-xl { font-size: clamp(3rem, 1.6rem + 5.6vw, 7rem); }
-  .display-lg { font-size: clamp(2.5rem, 1.7rem + 3.4vw, 5rem); }
-  .display-md { font-size: clamp(1.75rem, 1.4rem + 1.4vw, 2.75rem); line-height: 1.06; }
-  .display-sm { font-size: clamp(1.375rem, 1.2rem + 0.6vw, 1.75rem); line-height: 1.15; }
+  .display-xl { font-size: clamp(2.75rem, 1.5rem + 4.9vw, 6.25rem); }
+  .display-lg { font-size: clamp(2.25rem, 1.55rem + 2.9vw, 4.5rem); }
+  .display-md { font-size: clamp(1.75rem, 1.4rem + 1.4vw, 2.75rem); line-height: 1.08; letter-spacing: -0.025em; }
+  .display-sm { font-size: clamp(1.375rem, 1.2rem + 0.6vw, 1.75rem); line-height: 1.2; letter-spacing: -0.015em; }
   .lede { font-size: clamp(1.125rem, 1.05rem + 0.4vw, 1.375rem); line-height: 1.5; }
 
   .btn {

@@ -35,7 +35,7 @@ export function Navbar({ isAdmin = false }: { isAdmin?: boolean }) {
                 to={link.to}
                 className={({ isActive }) =>
                   cn(
-                    "inline-flex min-h-11 items-center px-3 font-medium whitespace-nowrap decoration-3 underline-offset-8 hover:underline",
+                    "inline-flex min-h-11 items-center px-2 font-medium whitespace-nowrap xl:px-3 decoration-3 underline-offset-8 hover:underline",
                     isActive ? "underline decoration-coral" : "decoration-line",
                   )
                 }
@@ -48,8 +48,7 @@ export function Navbar({ isAdmin = false }: { isAdmin?: boolean }) {
           <button type="button" onClick={openMenu} aria-haspopup="dialog" className="inline-flex min-h-11 items-center gap-2 rounded-md px-3 font-semibold hover:bg-wall">
             <Search aria-hidden="true" className="hidden size-5 lg:block" />
             <Menu aria-hidden="true" className="size-6 lg:hidden" />
-            <span className="lg:hidden">Menu</span>
-            <span className="hidden lg:inline">Search and menu</span>
+            <span className="whitespace-nowrap"><span className="hidden xl:inline">Search and menu</span><span className="xl:hidden">Menu</span></span>
           </button>
         </div>
       </header>
