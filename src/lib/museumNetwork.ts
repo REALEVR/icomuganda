@@ -70,9 +70,6 @@ export interface NetworkMuseumRecord {
 const APPLICATIONS_COLLECTION = "museumApplications";
 const MUSEUMS_COLLECTION = "museums";
 
-const FALLBACK_IMAGE =
-  "https://images.unsplash.com/photo-1554907984-15263bfd63bd?auto=format&fit=crop&q=80&w=1200";
-
 export interface MuseumApplicationInput {
   museumName: string;
   country: string;
@@ -122,9 +119,9 @@ export async function approveApplication(app: MuseumApplication): Promise<void> 
     country: app.country,
     culture: app.culture,
     type: app.type || "Community",
-    img: app.imageUrl || app.logoUrl || FALLBACK_IMAGE,
+    img: app.imageUrl || app.logoUrl || "",
     logo: app.logoUrl,
-    gallery: [app.imageUrl || app.logoUrl || FALLBACK_IMAGE],
+    gallery: [app.imageUrl || app.logoUrl || ""],
     tags: [app.culture, app.country].filter(Boolean),
     description: app.description,
     detailedDescription: app.description,

@@ -11,6 +11,7 @@ export interface Museum {
   img: string;
   logo?: string;
   gallery: string[];
+  photos?: { name: string; alt: string }[]; // from src/assets/photos
   tags: string[];
   description: string;
   detailedDescription: string;
@@ -36,6 +37,7 @@ export const MUSEUMS_DATA: Museum[] = [
     type: "National",
     img: "/ura-museum.jpg?v=2",
     gallery: ["/ura-museum.jpg?v=2"],
+    photos: [{ name: "ura-sign", alt: "Welcome sign at the entrance to the URA Museum" }],
     tags: ["History", "Taxation", "National"],
     description: "The URA Museum explores Uganda's history of revenue collection, showcasing the evolution of taxation and its role in national development.",
     detailedDescription: "Located at the Uganda Revenue Authority headquarters, this museum presents an educational journey through Uganda's economic history, exhibiting historical currencies, old tax collection tools, and archives detailing the nation's financial evolution.",
@@ -91,6 +93,7 @@ export const MUSEUMS_DATA: Museum[] = [
     type: "Media",
     img: "/page-4.jpg?v=2",
     gallery: ["/page-4.jpg?v=2"],
+    photos: [{ name: "page4-display", alt: "Page 4 Cinema Diary's photographs hung in the gallery windows at Museum Fair 2025" }],
     tags: ["Cinema", "Archival", "Film"],
     description: "A specialized archive documenting Uganda's cinematic journey and visual storytelling history.",
     detailedDescription: "Page 4 Cinema Diary preserves the photographic and cinematic memory of Uganda, featuring classic film reels, vintage camera equipment, and photographic archives.",
@@ -109,6 +112,7 @@ export const MUSEUMS_DATA: Museum[] = [
     type: "National",
     img: "/uganda-police.jpg?v=2",
     gallery: ["/uganda-police.jpg?v=2"],
+    photos: [{ name: "police-display", alt: "The Uganda Police Museum's display at Museum Fair 2025: a searchlight, telephone and cameras" }, { name: "telephone", alt: "A black rotary telephone from the Uganda Police Museum's display" }, { name: "cameras", alt: "Three film cameras from the Uganda Police Museum's display" }],
     tags: ["Law", "History", "Archive"],
     description: "Chronicles the history and evolution of law enforcement in Uganda.",
     detailedDescription: "The Uganda Police Museum displays historical uniforms, old investigation tools, archival photographs, and documents tracing the development of the national police force.",
@@ -181,8 +185,8 @@ export const MUSEUMS_DATA: Museum[] = [
     country: "Uganda",
     culture: "Digital & Contemporary Heritage",
     type: "Technology",
-    img: "/emot-cover.jpg",
-    gallery: ["/emot-cover.jpg", emotImg],
+    img: emotImg,
+    gallery: [emotImg],
     tags: ["Technology", "Computing"],
     description: "A valuable learning center devoted to Collecting, Documenting, and Archiving computer technology artifacts.",
     detailedDescription: "The eMoT Museum of Technology is dedicated to preserving the history of computing and technology in Uganda and globally. The museum archives technological artifacts.",

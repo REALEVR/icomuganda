@@ -1,6 +1,5 @@
 import React, { useState, useRef, useEffect } from "react";
-import { MessageCircle, X, Send, Volume2, Loader2, Bot, User } from "lucide-react";
-import { motion, AnimatePresence } from "motion/react";
+import { MessageCircle, Send, Volume2, X } from "lucide-react";
 import { Link } from "react-router-dom";
 import { cn } from "@/src/lib/utils";
 import { answerFromGuide, GUIDE_SUGGESTIONS, GuideAnswer, GuideLink } from "../lib/guideAnswers";
@@ -16,20 +15,31 @@ export function Chatbot() {
   const [isOpen, setIsOpen] = useState(false);
   const [message, setMessage] = useState("");
   const [chatHistory, setChatHistory] = useState<ChatMessage[]>([
-    { role: "model", text: "Hello! I'm the ICOM Uganda museum guide. Ask me a question, or pick one below." }
+    { role: "model", text: "Hello! Ask me about museums, opening hours, tours or joining ICOM, or pick a question below." }
   ]);
   const [isLoading, setIsLoading] = useState(false);
   
   const endOfMessagesRef = useRef<HTMLDivElement>(null);
+  const inputRef = useRef<HTMLInputElement>(null);
+  const openButtonRef = useRef<HTMLButtonElement>(null);
+  const wasOpenRef = useRef(false);
   const aiAvailableRef = useRef(true); // until the server says otherwise
   const lastMuseumIdRef = useRef<GuideAnswer["museumId"]>(undefined);
 
-  // Auto-scroll
+  // Keep the newest message in view, scrolling the chat and never the page.
   useEffect(() => {
-    if (endOfMessagesRef.current) {
-      endOfMessagesRef.current.scrollIntoView({ behavior: "smooth" });
-    }
-  }, [chatHistory, isOpen]);
+    const log = endOfMessagesRef.current?.parentElement;
+    log?.scrollTo({ top: log.scrollHeight, behavior: "smooth" });
+  }, [chatHistory, isLoading, isOpen]);
+
+  // Move keyboard focus into the chat, and back to its button afterwards.
+  useEffect(() => {
+    if (isOpen) inputRef.current?.focus({ preventScroll: true });
+    else if (wasOpenRef.current) openButtonRef.current?.focus({ preventScroll: true });
+    wasOpenRef.current = isOpen;
+  }, [isOpen]);
+
+  const close = () => setIsOpen(false);
 
   /** AI reply, or null when the prepared answers should be used instead. */
   const fetchAiReply = async (userMessage: string): Promise<ChatMessage | null> => {
@@ -97,163 +107,72 @@ export function Chatbot() {
     }
   };
 
-  return (
-    <>
-      {/* Floating Button */}
-      <motion.button
-        className="fixed bottom-6 right-6 z-50 p-4 bg-earth-dark text-white rounded-full shadow-lg hover:bg-earth-accent hover:scale-105 transition-all text-sm font-bold uppercase tracking-widest flex items-center gap-2"
+  const linkClass = "inline-flex min-h-10 items-center rounded-md border border-icom px-3 text-[0.9375rem] font-semibold text-icom hover:bg-icom hover:text-white";
+
+  if (!isOpen) {
+    return (
+      <button
+        ref={openButtonRef}
+        type="button"
         onClick={() => setIsOpen(true)}
-        initial={{ opacity: 0, y: 20 }}
-        animate={{ opacity: 1, y: 0 }}
-        whileTap={{ scale: 0.9 }}
+        aria-haspopup="dialog"
+        className="fixed right-4 bottom-4 z-30 inline-flex size-13 items-center justify-center gap-2 rounded-full border border-white/25 bg-ink font-semibold text-white shadow-lg hover:bg-icom sm:size-auto sm:min-h-12 sm:rounded-md sm:px-4"
       >
-        <MessageCircle className="w-6 h-6" /> Assistant
-      </motion.button>
+        <MessageCircle aria-hidden="true" className="size-5" />
+        <span className="max-sm:sr-only">Ask us</span>
+      </button>
+    );
+  }
 
-      {/* Chat Window */}
-      <AnimatePresence>
-        {isOpen && (
-          <motion.div
-            initial={{ opacity: 0, y: 20, scale: 0.95 }}
-            animate={{ opacity: 1, y: 0, scale: 1 }}
-            exit={{ opacity: 0, y: 20, scale: 0.95 }}
-            transition={{ duration: 0.2 }}
-            className="fixed bottom-24 right-6 w-96 max-w-[calc(100vw-48px)] h-[500px] max-h-[70vh] bg-white rounded-3xl shadow-2xl border border-earth-dark/10 flex flex-col z-50 overflow-hidden"
-          >
-            {/* Header */}
-            <div className="bg-earth-dark p-4 flex justify-between items-center text-white">
-              <div className="flex items-center gap-3">
-                <div className="bg-white/20 p-2 rounded-full backdrop-blur-md">
-                  <Bot className="w-5 h-5" />
-                </div>
-                <div>
-                  <h3 className="font-bold tracking-widest uppercase text-sm">Museum Guide</h3>
-                  <p className="text-xs text-white/70">Quick answers about our museums</p>
-                </div>
+  return (
+    <section
+      role="dialog"
+      aria-label="Museum guide"
+      onKeyDown={(e) => e.key === "Escape" && close()}
+      className="fixed inset-x-0 bottom-0 z-50 flex h-[min(38rem,85dvh)] flex-col overflow-hidden rounded-t-md border border-line bg-white shadow-2xl sm:right-4 sm:bottom-4 sm:left-auto sm:w-[25rem] sm:rounded-md"
+    >
+      <header className="on-dark flex items-center justify-between bg-loom py-2 pr-2 pl-5 text-white">
+        <h2 className="display display-sm">Museum guide</h2>
+        <button type="button" onClick={close} aria-label="Close chat" className="flex size-12 items-center justify-center rounded-md hover:bg-white/10">
+          <X aria-hidden="true" className="size-5" />
+        </button>
+      </header>
+
+      <div role="log" aria-label="Chat messages" tabIndex={0} className="flex-1 space-y-4 overflow-y-auto overscroll-contain p-4 text-base leading-normal">
+        {chatHistory.map((msg, i) => (
+          <div key={i} className={cn("w-fit max-w-[88%] rounded-md px-4 py-3 whitespace-pre-wrap", msg.role === "user" ? "ml-auto bg-icom text-white" : "bg-wall")}>
+            <span className="break-words">{msg.text}</span>
+            {msg.links && (
+              <div className="mt-3 flex flex-wrap gap-2 bg-wall">
+                {msg.links.map((link) =>
+                  link.href.startsWith("/") ? (
+                    <Link key={link.href} to={link.href} onClick={handleLinkClick} className={linkClass}>{link.label}</Link>
+                  ) : (
+                    <a key={link.href} href={link.href} {...(link.href.startsWith("http") && { target: "_blank", rel: "noopener noreferrer" })} className={linkClass}>{link.label}</a>
+                  ),
+                )}
               </div>
-              <button 
-                onClick={() => setIsOpen(false)}
-                aria-label="Close chat"
-                className="text-white/80 hover:text-white transition-colors"
-              >
-                <X className="w-6 h-6" />
+            )}
+            {msg.audio && (
+              <button type="button" onClick={() => playAudioBase64(msg.audio!)} aria-label="Play this answer aloud" className="mt-1 flex size-11 items-center justify-center text-icom">
+                <Volume2 aria-hidden="true" className="size-5" />
               </button>
-            </div>
-
-            {/* Messages */}
-            <div role="log" aria-label="Chat messages" className="flex-1 overflow-y-auto p-4 space-y-4 bg-stone/30">
-              {chatHistory.map((msg, i) => (
-                <div 
-                  key={i} 
-                  className={cn(
-                    "flex gap-3 max-w-[85%]",
-                    msg.role === "user" ? "ml-auto flex-row-reverse" : "mr-auto"
-                  )}
-                >
-                  <div className={cn(
-                    "w-8 h-8 rounded-full flex shrink-0 items-center justify-center",
-                    msg.role === "user" ? "bg-earth-accent text-white" : "bg-earth-dark text-white"
-                  )}>
-                    {msg.role === "user" ? <User className="w-4 h-4" /> : <Bot className="w-4 h-4" />}
-                  </div>
-                  
-                  <div className={cn(
-                    "p-3 rounded-2xl text-sm leading-relaxed whitespace-pre-wrap flex flex-col gap-2 shadow-sm",
-                    msg.role === "user" 
-                      ? "bg-earth-dark text-white rounded-tr-sm" 
-                      : "bg-white text-earth-dark border border-stone rounded-tl-sm"
-                  )}>
-                    <span>{msg.text}</span>
-                    {msg.links && (
-                      <div className="flex flex-wrap gap-2 pt-1">
-                        {msg.links.map((link) => {
-                          const className = "rounded-full bg-stone px-3 py-1.5 text-xs font-semibold text-earth-dark hover:bg-earth-dark hover:text-white transition-colors";
-                          return link.href.startsWith("/") ? (
-                            <Link key={link.href} to={link.href} onClick={handleLinkClick} className={className}>{link.label}</Link>
-                          ) : (
-                            <a
-                              key={link.href}
-                              href={link.href}
-                              {...(link.href.startsWith("http") && { target: "_blank", rel: "noopener noreferrer" })}
-                              className={className}
-                            >
-                              {link.label}
-                            </a>
-                          );
-                        })}
-                      </div>
-                    )}
-                    {msg.audio && (
-                      <button 
-                        onClick={() => playAudioBase64(msg.audio!)}
-                        className="self-start text-earth-accent hover:text-earth-dark transition-colors"
-                        title="Play audio"
-                      >
-                        <Volume2 className="w-4 h-4" />
-                      </button>
-                    )}
-                  </div>
-                </div>
-              ))}
-              
-              {chatHistory.length === 1 && (
-                <div className="flex flex-wrap gap-2 pl-11">
-                  {GUIDE_SUGGESTIONS.map((question) => (
-                    <button
-                      key={question}
-                      type="button"
-                      onClick={() => ask(question)}
-                      className="rounded-full border border-earth-dark/20 bg-white px-3 py-2 text-left text-xs font-semibold text-earth-dark hover:bg-earth-dark hover:text-white transition-colors"
-                    >
-                      {question}
-                    </button>
-                  ))}
-                </div>
-              )}
-
-              {isLoading && (
-                <div className="flex gap-3 max-w-[85%] mr-auto">
-                  <div className="w-8 h-8 rounded-full flex shrink-0 items-center justify-center bg-earth-dark text-white">
-                    <Bot className="w-4 h-4" />
-                  </div>
-                  <div className="p-4 rounded-2xl bg-white text-earth-dark border border-stone rounded-tl-sm shadow-sm flex items-center justify-center w-max">
-                    <Loader2 className="w-4 h-4 animate-spin text-earth-accent" />
-                  </div>
-                </div>
-              )}
-              
-              <div ref={endOfMessagesRef} />
-            </div>
-
-            {/* Input Form */}
-            <div className="p-4 bg-white border-t border-earth-dark/10">
-              <form 
-                onSubmit={handleSubmit}
-                className="flex items-center gap-2"
-              >
-                <input 
-                  type="text"
-                  value={message}
-                  onChange={(e) => setMessage(e.target.value)}
-                  placeholder="Ask a question..."
-                  aria-label="Your question"
-                  maxLength={1000}
-                  className="flex-1 bg-stone rounded-full px-4 py-3 text-sm text-earth-dark border-none focus:ring-2 focus:ring-earth-dark/20 outline-none"
-                  disabled={isLoading}
-                />
-                <button
-                  type="submit"
-                  aria-label="Send"
-                  disabled={!message.trim() || isLoading}
-                  className="bg-earth-dark text-white w-10 h-10 rounded-full flex items-center justify-center hover:bg-earth-accent transition-colors disabled:opacity-50 disabled:hover:bg-earth-dark shrink-0 shadow-sm"
-                >
-                  <Send className="w-4 h-4 ml-0.5" />
-                </button>
-              </form>
-            </div>
-          </motion.div>
+            )}
+          </div>
+        ))}
+        {chatHistory.length === 1 && (
+          <div className="flex flex-wrap gap-2">
+            {GUIDE_SUGGESTIONS.map((question) => <button key={question} type="button" onClick={() => ask(question)} className={cn(linkClass, "py-2 text-left")}>{question}</button>)}
+          </div>
         )}
-      </AnimatePresence>
-    </>
+        {isLoading && <p className="w-fit rounded-md bg-wall px-4 py-3 text-slate">Looking that up</p>}
+        <div ref={endOfMessagesRef} />
+      </div>
+
+      <form onSubmit={handleSubmit} className="flex gap-2 border-t border-line p-3">
+        <input ref={inputRef} type="text" value={message} onChange={(e) => setMessage(e.target.value)} placeholder="Ask about hours, tours, joining" aria-label="Your question" maxLength={1000} className="field min-w-0 flex-1" />
+        <button type="submit" aria-label="Send" disabled={!message.trim() || isLoading} className="btn btn-primary w-12 px-0 disabled:opacity-60"><Send aria-hidden="true" className="size-5" /></button>
+      </form>
+    </section>
   );
 }

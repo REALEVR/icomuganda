@@ -1,225 +1,119 @@
 import { useEffect, useMemo, useState } from "react";
-import { ExternalLink, Loader2, MapPin, Plus, Search, ShieldCheck, X } from "lucide-react";
 import { Link } from "react-router-dom";
+import { Search } from "lucide-react";
 import { SEO } from "../components/SEO";
+import { MuseumList } from "../components/MuseumList";
+import { PageIntro } from "../components/ui";
 import { MUSEUMS_DATA, Museum } from "../data/museums";
 import { listApprovedMuseums } from "../lib/museumNetwork";
+import { openStatus } from "../lib/openingHours";
+
+const MEMBERS = MUSEUMS_DATA.filter((m) => m.type !== "Organization");
+const unique = (values: string[]) => Array.from(new Set(values.filter(Boolean))).sort();
 
 export function Museums() {
   const [networkMuseums, setNetworkMuseums] = useState<Museum[]>([]);
-  const [loading, setLoading] = useState(true);
   const [search, setSearch] = useState("");
-  const [country, setCountry] = useState("All");
-  const [culture, setCulture] = useState("All");
+  const [country, setCountry] = useState("");
+  const [culture, setCulture] = useState("");
+  const [openOnly, setOpenOnly] = useState(false);
 
   useEffect(() => {
     let cancelled = false;
     listApprovedMuseums()
-      .then((records) => {
-        if (cancelled) return;
-        setNetworkMuseums(
-          records.map((r) => ({ ...r, id: r.id })) as unknown as Museum[]
-        );
-      })
-      .catch((err) => console.error("Failed to load network museums", err))
-      .finally(() => !cancelled && setLoading(false));
+      .then((records) => !cancelled && setNetworkMuseums(records as unknown as Museum[]))
+      .catch((err) => console.warn("Could not load network museums", err));
     return () => {
       cancelled = true;
     };
   }, []);
 
-  const allMuseums = useMemo(() => [...MUSEUMS_DATA, ...networkMuseums], [networkMuseums]);
-
-  const countries = useMemo(
-    () => ["All", ...Array.from(new Set(allMuseums.map((m) => m.country).filter(Boolean)))],
-    [allMuseums]
-  );
-  const cultures = useMemo(
-    () => ["All", ...Array.from(new Set(allMuseums.map((m) => m.culture).filter(Boolean)))],
-    [allMuseums]
+  // Places you can walk into come before online-only collections.
+  const museums = useMemo(
+    () => [...MEMBERS, ...networkMuseums].sort((a, b) => Number(a.region === "Virtual") - Number(b.region === "Virtual")),
+    [networkMuseums],
   );
 
-  const filtered = allMuseums.filter((m) => {
-    const matchesSearch =
-      !search ||
-      m.name.toLowerCase().includes(search.toLowerCase()) ||
-      m.description.toLowerCase().includes(search.toLowerCase()) ||
-      m.tags?.some((t) => t.toLowerCase().includes(search.toLowerCase()));
-    const matchesCountry = country === "All" || m.country === country;
-    const matchesCulture = culture === "All" || m.culture === culture;
-    return matchesSearch && matchesCountry && matchesCulture;
+  const words = search.toLowerCase().split(/\s+/).filter(Boolean);
+  const shown = museums.filter((m) => {
+    const text = [m.name, m.description, m.location, m.region, m.culture, ...(m.tags ?? [])].join(" ").toLowerCase();
+    return (
+      words.every((word) => text.includes(word)) &&
+      (!country || m.country === country) &&
+      (!culture || m.culture === culture) &&
+      (!openOnly || openStatus(m.operatingHours)?.open)
+    );
   });
-
-  const hasActiveFilters = search || country !== "All" || culture !== "All";
-
-  const collectionSchema = {
-    "@context": "https://schema.org",
-    "@type": "CollectionPage",
-    "name": "Museum Network Directory | ICOM Uganda",
-    "description": "The East African Museum Network — member museums categorised by country, region, and culture.",
-    "url": typeof window !== 'undefined' ? window.location.href : '',
-    "mainEntity": {
-      "@type": "ItemList",
-      "itemListElement": allMuseums.map((museum, index) => ({
-        "@type": "ListItem",
-        "position": index + 1,
-        "item": {
-          "@type": "Museum",
-          "name": museum.name,
-          "image": museum.img,
-          "address": {
-            "@type": "PostalAddress",
-            "addressLocality": museum.region,
-            "addressCountry": museum.country
-          }
-        }
-      }))
-    }
+  const filtered = Boolean(words.length || country || culture || openOnly);
+  const clear = () => {
+    setSearch("");
+    setCountry("");
+    setCulture("");
+    setOpenOnly(false);
   };
 
+  const origin = typeof window !== "undefined" ? window.location.origin : "";
   return (
-    <div className="bg-warm-white min-h-screen">
+    <>
       <SEO
-        title="Museum Network Directory | ICOM Uganda"
-        description="The East African Museum Network — discover member museums across Uganda, Kenya, Tanzania, Rwanda and beyond, categorised by country, region, and culture."
-        schema={collectionSchema}
-        breadcrumbs={[
-          { name: "Home", url: typeof window !== 'undefined' ? window.location.origin : '' },
-          { name: "Museums", url: typeof window !== 'undefined' ? `${window.location.origin}/museums` : '' }
-        ]}
+        title="Museums: opening hours, admission and directory | ICOM Uganda"
+        description="Find member museums in Uganda and across East Africa, with opening hours, admission prices and what each one collects."
+        schema={{
+          "@context": "https://schema.org",
+          "@type": "ItemList",
+          name: "East African Museum Network",
+          itemListElement: museums.map((m, i) => ({
+            "@type": "ListItem",
+            position: i + 1,
+            item: { "@type": "Museum", name: m.name, url: `${origin}/museums/${m.id}`, address: { "@type": "PostalAddress", addressLocality: m.region, addressCountry: m.country } },
+          })),
+        }}
+        breadcrumbs={[{ name: "Home", url: origin }, { name: "Museums", url: `${origin}/museums` }]}
       />
-      {/* Header */}
-      <div className="bg-warm-white text-earth-dark py-20 px-6 border-b border-earth-dark/10">
-        <div className="container mx-auto max-w-5xl text-center">
-          <div className="inline-flex items-center gap-2 px-4 py-2 rounded-full bg-earth-accent/10 text-earth-accent mb-6">
-            <ShieldCheck className="w-4 h-4" />
-            <span className="text-xs font-bold uppercase tracking-widest">East African Museum Network</span>
-          </div>
-          <h1 className="font-serif text-5xl md:text-6xl mb-6">Directory of Member Museums</h1>
-          <p className="text-lg text-earth-dark/70 max-w-2xl mx-auto mb-8">
-            A shared, member-only directory of museums across East Africa — discover institutions by country, region,
-            and culture, each listing linking straight to their own website.
-          </p>
-          <Link
-            to="/join-network"
-            className="inline-flex items-center gap-2 px-8 py-4 rounded-full bg-earth-dark text-white font-bold uppercase tracking-widest text-sm hover:bg-woven-teal transition-colors shadow-lg"
-          >
-            <Plus className="w-4 h-4" /> Register Your Museum
-          </Link>
+      <PageIntro title="Find a museum">
+        <p>Opening hours, admission and what each museum keeps. The directory covers members of the East African Museum Network.</p>
+      </PageIntro>
+
+      <div className="sticky top-18 z-30 border-y border-line bg-white lg:top-22">
+        <div className="wrap flex flex-wrap items-center gap-3 py-3">
+          <label className="relative min-w-0 flex-[1_1_100%] sm:flex-[2_1_16rem]">
+            <span className="sr-only">Search museums</span>
+            <Search aria-hidden="true" className="absolute top-1/2 left-4 size-5 -translate-y-1/2 text-slate" />
+            <input type="search" value={search} onChange={(e) => setSearch(e.target.value)} placeholder="Name, place or subject" className="field pl-12" />
+          </label>
+          <select aria-label="Country" value={country} onChange={(e) => setCountry(e.target.value)} className="field min-w-0 flex-[1_1_7rem] max-sm:hidden">
+            <option value="">Every country</option>
+            {unique(museums.map((m) => m.country)).map((c) => <option key={c}>{c}</option>)}
+          </select>
+          <select aria-label="Subject" value={culture} onChange={(e) => setCulture(e.target.value)} className="field min-w-0 flex-[1_1_8rem]">
+            <option value="">Every subject</option>
+            {unique(museums.map((m) => m.culture)).map((c) => <option key={c}>{c}</option>)}
+          </select>
+          <button type="button" aria-pressed={openOnly} onClick={() => setOpenOnly(!openOnly)} className="chip min-h-12">Open now</button>
         </div>
       </div>
 
-      <div className="container mx-auto px-6 py-12">
-        {/* Search & Filter Bar */}
-        <div className="flex flex-col gap-4 mb-12 max-w-5xl mx-auto sticky top-[90px] z-20 bg-warm-white/95 backdrop-blur-md py-4 -mx-6 px-6 border-b border-earth-dark/5">
-          <div className="flex flex-col md:flex-row gap-4">
-            <div className="relative flex-1">
-              <Search className="absolute left-4 top-1/2 -translate-y-1/2 text-earth-muted w-5 h-5" />
-              <input
-                type="text"
-                value={search}
-                onChange={(e) => setSearch(e.target.value)}
-                placeholder="Search museums by name, keyword, or theme..."
-                className="w-full pl-12 pr-4 py-4 rounded-full border border-stone bg-white focus:outline-none focus:ring-2 focus:ring-earth-accent/50 transition-shadow"
-              />
-            </div>
-            <select
-              value={country}
-              onChange={(e) => setCountry(e.target.value)}
-              className="px-6 py-4 rounded-full border border-stone bg-white font-medium text-earth-dark focus:outline-none focus:ring-2 focus:ring-earth-accent/50 cursor-pointer"
-            >
-              {countries.map((c) => <option key={c} value={c}>{c === "All" ? "All Countries" : c}</option>)}
-            </select>
-            <select
-              value={culture}
-              onChange={(e) => setCulture(e.target.value)}
-              className="px-6 py-4 rounded-full border border-stone bg-white font-medium text-earth-dark focus:outline-none focus:ring-2 focus:ring-earth-accent/50 cursor-pointer max-w-full md:max-w-[220px]"
-            >
-              {cultures.map((c) => <option key={c} value={c}>{c === "All" ? "All Cultures" : c}</option>)}
-            </select>
-            {hasActiveFilters && (
-              <button
-                onClick={() => { setSearch(""); setCountry("All"); setCulture("All"); }}
-                className="flex items-center gap-2 px-6 py-4 rounded-full text-earth-muted hover:text-earth-dark font-medium transition-colors"
-              >
-                <X className="w-4 h-4" /> Clear
-              </button>
-            )}
-          </div>
-          <div className="flex items-center justify-between text-xs text-earth-muted uppercase tracking-widest font-semibold">
-            <span>{filtered.length} museum{filtered.length !== 1 ? "s" : ""} found</span>
-            {loading && <span className="flex items-center gap-1.5"><Loader2 className="w-3 h-3 animate-spin" /> Syncing network members...</span>}
-          </div>
-        </div>
-
-        {/* Directory Grid */}
-        {filtered.length === 0 ? (
-          <div className="text-center py-24">
-            <p className="text-earth-muted mb-6">No museums match your filters yet.</p>
-            <Link to="/join-network" className="text-earth-accent font-semibold underline">
-              Be the first to register a museum from this category →
-            </Link>
-          </div>
+      <div className="wrap pt-8 pb-24">
+        <p role="status" className="mb-5 flex min-h-11 flex-wrap items-center gap-x-5">
+          <span>{shown.length === 1 ? "1 museum" : `${shown.length} museums`}</span>
+          {filtered && <button type="button" onClick={clear} className="link min-h-11">Clear filters</button>}
+        </p>
+        {shown.length > 0 ? (
+          <>
+            <MuseumList museums={shown} />
+            <p className="mt-5 text-base text-slate">Times are in Uganda. Hours can change on public holidays, so call ahead before a long trip.</p>
+          </>
         ) : (
-          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-10">
-            {filtered.map((museum) => (
-              <div key={museum.id} className="group flex flex-col bg-white rounded-3xl overflow-hidden border border-stone shadow-sm hover:shadow-xl transition-all duration-300">
-                <Link to={`/museums/${museum.id}`} className="aspect-[4/3] overflow-hidden relative block">
-                  <img src={museum.img} alt={museum.name} className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-700" />
-                  <div className="absolute top-4 right-4 bg-white/90 backdrop-blur text-earth-dark text-xs font-bold px-3 py-1 rounded-full uppercase tracking-wider">
-                    {museum.type}
-                  </div>
-                  {!museum.foundingMember && (
-                    <div className="absolute top-4 left-4 bg-earth-accent/90 backdrop-blur text-white text-[10px] font-bold px-3 py-1 rounded-full uppercase tracking-wider">
-                      Network Member
-                    </div>
-                  )}
-                </Link>
-                <div className="p-6 flex flex-col flex-1">
-                  <div className="flex items-center gap-2 text-xs uppercase tracking-widest text-earth-muted mb-3 flex-wrap">
-                    <MapPin className="w-3 h-3" /> {museum.region}{museum.country ? `, ${museum.country}` : ""}
-                  </div>
-                  <Link to={`/museums/${museum.id}`}>
-                    <h3 className="font-serif text-2xl font-medium text-earth-dark mb-2 hover:text-earth-accent transition-colors">{museum.name}</h3>
-                  </Link>
-                  <p className="text-earth-muted text-sm line-clamp-3 mb-4 flex-1">{museum.description}</p>
-
-                  <div className="mt-auto flex flex-wrap gap-2 mb-4">
-                    {museum.culture && (
-                      <span className="text-xs font-medium bg-earth-accent/10 text-earth-accent px-3 py-1 rounded-full">
-                        {museum.culture}
-                      </span>
-                    )}
-                    {museum.tags.slice(0, 2).map(tag => (
-                      <span key={tag} className="text-xs font-medium bg-stone/50 text-earth-dark px-3 py-1 rounded-full">
-                        {tag}
-                      </span>
-                    ))}
-                  </div>
-
-                  <div className="flex gap-2">
-                    <Link to={`/museums/${museum.id}`} className="flex-1 text-center py-3 rounded-xl border border-earth-dark text-earth-dark font-bold uppercase tracking-widest text-xs group-hover:bg-earth-dark group-hover:text-white transition-colors">
-                      View Details
-                    </Link>
-                    {museum.website && (
-                      <a
-                        href={museum.website}
-                        target="_blank"
-                        rel="noopener noreferrer"
-                        onClick={(e) => e.stopPropagation()}
-                        title="Visit official website"
-                        className="shrink-0 flex items-center justify-center w-11 h-11 rounded-xl border border-earth-dark text-earth-dark hover:bg-earth-dark hover:text-white transition-colors"
-                      >
-                        <ExternalLink className="w-4 h-4" />
-                      </a>
-                    )}
-                  </div>
-                </div>
-              </div>
-            ))}
-          </div>
+          <p className="lede border-t border-ink py-12">No museum matches that. Try fewer words, or clear the filters.</p>
         )}
       </div>
-    </div>
+
+      <section className="bg-wall">
+        <div className="wrap flex flex-wrap items-center justify-between gap-8 py-16 lg:py-20">
+          <h2 className="display display-md max-w-[20ch]">Is your museum missing from this list?</h2>
+          <Link to="/join-network" className="btn btn-primary">Register your museum</Link>
+        </div>
+      </section>
+    </>
   );
 }

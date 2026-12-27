@@ -14,9 +14,9 @@ interface SEOProps {
 export function SEO({
   title,
   description,
-  name = "ICOM Uganda Digital",
+  name = "ICOM Uganda",
   type = 'website',
-  image = 'https://images.unsplash.com/photo-1596701550998-f5445d4ea5fc?auto=format&fit=crop&q=80',
+  image = typeof window !== 'undefined' ? `${window.location.origin}/og.jpg` : '/og.jpg',
   url = typeof window !== 'undefined' ? window.location.href : '',
   schema,
   breadcrumbs,
