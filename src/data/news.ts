@@ -21,11 +21,11 @@ export const NEWS: NewsItem[] = [
     link: "See this and past themes",
   },
   {
-    title: "Both Museum Fairs are now open as virtual tours",
+    title: "The Museum Fair virtual tours have been renewed",
     when: "December 2026",
     photo: "vr-floor",
     alt: "A visitor sits on an orange cushion wearing a virtual reality headset",
-    body: "The 2025 and 2026 fairs can be walked in 360° from a phone or computer, free of charge.",
+    body: "The 2025 and 2026 fairs now follow the International Museum Day theme of their year, with a spoken guide and more to read in every room. They open on a phone, a computer or a VR headset, free of charge.",
     to: "/virtual-tours",
     link: "Choose a tour",
   },

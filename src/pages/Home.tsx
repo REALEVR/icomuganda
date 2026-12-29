@@ -60,7 +60,7 @@ export function Home() {
         <div className="wrap py-24 lg:py-44">
           <h2 className="display display-xl max-w-[8ch]">Walk the fair from home</h2>
           <p className="lede mt-7 max-w-[32ch]">
-            Both Museum Fairs were captured in 360°. Move through the rooms, stop at a plinth, look closer.
+            Both Museum Fairs were captured in 360°, each told through its International Museum Day theme. Move through the rooms, stop at a plinth, look closer.
           </p>
           <div className="mt-9 flex flex-wrap gap-3">
             <Link to="/virtual-tours" className="btn btn-light">Choose a tour</Link>
