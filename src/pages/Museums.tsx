@@ -6,7 +6,7 @@ import { MuseumList } from "../components/MuseumList";
 import { PageIntro } from "../components/ui";
 import { MUSEUMS_DATA, Museum } from "../data/museums";
 import { listApprovedMuseums } from "../lib/museumNetwork";
-import { openStatus } from "../lib/openingHours";
+import { museumStatus } from "../lib/openingHours";
 
 const MEMBERS = MUSEUMS_DATA.filter((m) => m.type !== "Organization");
 const unique = (values: string[]) => Array.from(new Set(values.filter(Boolean))).sort();
@@ -41,7 +41,7 @@ export function Museums() {
       words.every((word) => text.includes(word)) &&
       (!country || m.country === country) &&
       (!culture || m.culture === culture) &&
-      (!openOnly || openStatus(m.operatingHours)?.open)
+      (!openOnly || museumStatus(m)?.open)
     );
   });
   const filtered = Boolean(words.length || country || culture || openOnly);
@@ -65,17 +65,17 @@ export function Museums() {
           itemListElement: museums.map((m, i) => ({
             "@type": "ListItem",
             position: i + 1,
-            item: { "@type": "Museum", name: m.name, url: `${origin}/museums/${m.id}`, address: { "@type": "PostalAddress", addressLocality: m.region, addressCountry: m.country } },
+            item: { "@type": "Museum", name: m.name, url: `${origin}/museums/${m.id}`, address: { "@type": "PostalAddress", ...(m.region && { addressLocality: m.region }), addressCountry: m.country } },
           })),
         }}
         breadcrumbs={[{ name: "Home", url: origin }, { name: "Museums", url: `${origin}/museums` }]}
       />
       <PageIntro title="Find a museum">
-        <p>Opening hours, admission and what each museum keeps. The directory covers members of the East African Museum Network.</p>
+        <p>Opening hours, admission and what each museum keeps. The directory covers the East African Museum Network and the museums shown at our fairs.</p>
       </PageIntro>
 
-      <div className="sticky top-18 z-30 border-y border-line bg-white lg:top-22">
-        <div className="wrap flex flex-wrap items-center gap-3 py-3">
+      <div className="sticky top-22 z-30 px-3 sm:px-8 lg:top-26 lg:px-10">
+        <div className="glass mx-auto flex max-w-[1368px] flex-wrap items-center gap-3 rounded-[1.75rem] p-3">
           <label className="relative min-w-0 flex-[1_1_100%] sm:flex-[2_1_16rem]">
             <span className="sr-only">Search museums</span>
             <Search aria-hidden="true" className="absolute top-1/2 left-4 size-5 -translate-y-1/2 text-slate" />
@@ -108,8 +108,8 @@ export function Museums() {
         )}
       </div>
 
-      <section className="bg-wall">
-        <div className="wrap flex flex-wrap items-center justify-between gap-8 py-16 lg:py-20">
+      <section className="wrap pb-20">
+        <div className="pane flex flex-wrap items-center justify-between gap-8 p-8 lg:p-14">
           <h2 className="display display-md max-w-[20ch]">Is your museum missing from this list?</h2>
           <Link to="/join-network" className="btn btn-primary">Register your museum</Link>
         </div>

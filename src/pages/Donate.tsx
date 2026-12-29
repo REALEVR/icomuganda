@@ -52,14 +52,14 @@ export function Donate() {
 
         <div className="max-lg:order-first lg:col-span-5 lg:col-start-8">
           {params.has("registered") ? (
-            <div role="status" className="bg-wall p-6 sm:p-10">
+            <div role="status" className="pane p-6 sm:p-10">
               <h2 className="display display-md">Thank you, we have your details</h2>
               <p className="mt-4 text-slate">
                 Our team will email you to arrange your gift. Please don't send any money until you hear from <a href={`mailto:${EMAIL}`} className="link">{EMAIL}</a>.
               </p>
             </div>
           ) : (
-            <form action={`https://formsubmit.co/${EMAIL}`} method="POST" className="bg-wall p-6 sm:p-10">
+            <form action={`https://formsubmit.co/${EMAIL}`} method="POST" className="pane p-6 sm:p-10">
               <input type="hidden" name="_subject" value="New donor registration (ICOM Uganda)" />
               <input type="hidden" name="_template" value="table" />
               <input type="hidden" name="_autoresponse" value={REPLY} />

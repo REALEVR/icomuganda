@@ -1,7 +1,10 @@
 import { useState } from "react";
+import { Link } from "react-router-dom";
 import { ExternalLink } from "lucide-react";
 import { SEO } from "../components/SEO";
+import { LogoPlate } from "../components/MuseumList";
 import { PageIntro, Photo, Weave } from "../components/ui";
+import { MUSEUMS_DATA } from "../data/museums";
 import { MUSEUM_DAY_TOURS, VirtualTour } from "../data/virtualTours";
 
 // The tour loads only when asked for, because each one is a large download.
@@ -9,14 +12,14 @@ function TourStage({ tour }: { tour: VirtualTour; key?: number }) {
   const [started, setStarted] = useState(false);
   return (
     <article className="on-dark">
-      <div className="relative isolate h-[70svh] min-h-[26rem] overflow-hidden bg-loom text-white lg:h-[80svh]">
+      <div className="slab h-[70svh] min-h-[30rem] bg-icom-deep text-white lg:h-[80svh]">
         {started ? (
           <iframe
             src={tour.url}
             title={`${tour.title} virtual tour`}
             allow="accelerometer; autoplay; encrypted-media; fullscreen; gyroscope; picture-in-picture; xr-spatial-tracking"
             allowFullScreen
-            className="absolute inset-0 h-full w-full border-0 bg-loom"
+            className="absolute inset-0 h-full w-full border-0 bg-icom-deep"
           />
         ) : (
           <>
@@ -25,10 +28,10 @@ function TourStage({ tour }: { tour: VirtualTour; key?: number }) {
             ) : (
               <>
                 <Photo name="hall" alt="" className="absolute inset-0 -z-20 rounded-none" sizes="100vw" />
-                <div aria-hidden="true" className="absolute inset-0 -z-10 bg-ink/60" />
-              </>
+                              </>
             )}
-            <div className="wrap flex h-full flex-col justify-end pb-12 lg:pb-16">
+            <div className="flex h-full flex-col items-start justify-end p-4 lg:p-8">
+              <div className="glass-dark rounded-[1.75rem] p-6 sm:p-9">
               <h2 className="display display-xl max-w-[11ch]">{tour.year === 2026 ? "Woven in Time, 2026" : "The first fair, 2025"}</h2>
               <p className="lede mt-4 max-w-[40ch]">{tour.description}</p>
               <p className="mt-7">
@@ -48,17 +51,34 @@ function TourStage({ tour }: { tour: VirtualTour; key?: number }) {
                   Start tour
                 </a>
               </p>
+              </div>
             </div>
           </>
         )}
       </div>
       {started && (
-        <p className="wrap bg-white py-4 text-ink">
+        <p className="wrap py-4 text-ink">
           <a href={tour.url} target="_blank" rel="noopener noreferrer" className="link inline-flex min-h-11 items-center gap-1.5 !text-icom">
             Open {tour.title} in a full window <ExternalLink aria-hidden="true" className="size-4" />
           </a>
         </p>
       )}
+      <div className="wrap py-10 text-ink lg:py-14">
+        <h3 className="display display-sm">Museums in this tour</h3>
+        <ul className="pane mt-5 grid gap-x-8 px-5 py-2 sm:px-8 sm:grid-cols-2 lg:grid-cols-3">
+          {tour.museums.map((id) => {
+            const museum = MUSEUMS_DATA.find((m) => m.id === id);
+            return museum && (
+              <li key={id} className="border-b border-icom/12 last:border-0">
+                <Link to={`/museums/${id}`} className="group flex min-h-20 items-center gap-4 py-3">
+                  <LogoPlate museum={museum} className="h-14 w-18 shrink-0" />
+                  <span className="font-semibold underline-offset-4 group-hover:underline">{museum.name}</span>
+                </Link>
+              </li>
+            );
+          })}
+        </ul>
+      </div>
     </article>
   );
 }

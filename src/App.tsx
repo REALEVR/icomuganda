@@ -21,6 +21,7 @@ const JoinNetwork = page(() => import("./pages/JoinNetwork"), "JoinNetwork");
 const AdminMuseums = page(() => import("./pages/AdminMuseums"), "AdminMuseums");
 const VirtualTours = page(() => import("./pages/VirtualTours"), "VirtualTours");
 const News = page(() => import("./pages/News"), "News");
+const Themes = page(() => import("./pages/Themes"), "Themes");
 const Events = page(() => import("./pages/Events"), "Events");
 const Membership = page(() => import("./pages/Membership"), "Membership");
 const Donate = page(() => import("./pages/Donate"), "Donate");
@@ -44,6 +45,7 @@ export default function App() {
             <Route path="admin/museums" element={<AdminMuseums />} />
             <Route path="virtual-tours" element={<VirtualTours />} />
             <Route path="events" element={<Events />} />
+            <Route path="themes" element={<Themes />} />
             <Route path="news" element={<News />} />
             <Route path="media" element={<MediaGallery />} />
             <Route path="membership" element={<Membership />} />

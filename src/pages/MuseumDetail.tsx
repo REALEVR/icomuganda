@@ -1,13 +1,14 @@
 import { useEffect, useState } from "react";
-import { useParams } from "react-router-dom";
+import { Link, useParams } from "react-router-dom";
 import { ExternalLink } from "lucide-react";
 import { doc, getDoc } from "firebase/firestore";
 import { SEO } from "../components/SEO";
 import { LogoPlate, MuseumList } from "../components/MuseumList";
 import { PageIntro, Photo, StatusText } from "../components/ui";
 import { MUSEUMS_DATA, Museum } from "../data/museums";
+import { MUSEUM_DAY_TOURS } from "../data/virtualTours";
 import { db } from "../lib/firebase";
-import { openStatus } from "../lib/openingHours";
+import { museumStatus } from "../lib/openingHours";
 
 export function MuseumDetail() {
   const { id } = useParams<{ id: string }>();
@@ -63,6 +64,8 @@ export function MuseumDetail() {
   const photos = museum.photos ?? [];
   // Network members send a cover picture; the founding members' "img" is their logo.
   const cover = !museum.foundingMember && museum.img && museum.img !== museum.logo ? museum.img : null;
+  const fairs = MUSEUM_DAY_TOURS.filter((tour) => tour.museums.some((id) => id === museum.id));
+  const hasHours = museum.operatingHours?.length > 0;
   const others = MUSEUMS_DATA.filter((m) => m.id !== museum.id && m.type !== "Organization" && (m.region === "Virtual") === online)
     .sort((a, b) => Number(b.region === museum.region) - Number(a.region === museum.region))
     .slice(0, 3);
@@ -78,8 +81,8 @@ export function MuseumDetail() {
           "@type": "Museum",
           name: museum.name,
           description: museum.description,
-          image: new URL(museum.img, origin || "https://www.icomuganda.com").href,
-          address: { "@type": "PostalAddress", addressLocality: museum.region, addressCountry: museum.country || "UG" },
+          ...(museum.img && { image: new URL(museum.img, origin || "https://www.icomuganda.com").href }),
+          address: { "@type": "PostalAddress", ...(museum.region && { addressLocality: museum.region }), addressCountry: museum.country || "UG" },
           ...(museum.website && { url: museum.website }),
         }}
         breadcrumbs={[
@@ -108,12 +111,18 @@ export function MuseumDetail() {
           <p className="lede mt-10 max-w-[56ch]">{museum.detailedDescription}</p>
         </div>
 
-        <aside aria-label="Plan your visit" className="max-lg:order-first self-start lg:sticky lg:top-30 lg:col-span-4 lg:col-start-9">
+        <aside aria-label="Plan your visit" className="max-lg:order-first self-start pane p-6 sm:p-8 lg:sticky lg:top-30 lg:col-span-4 lg:col-start-9">
           {(photos.length > 0 || cover) && <LogoPlate museum={museum} className="mb-8 h-24 w-40 p-3" />}
-          <StatusText status={openStatus(museum.operatingHours)} className="lede" />
-          <dl className="mt-6 border-t border-ink">
-            {museum.operatingHours?.length > 0 && (
-              <div className="border-b border-line py-5">
+          <StatusText status={museumStatus(museum)} className="lede" />
+          <dl className="mt-6 border-t border-icom/20">
+            {!online && !hasHours && (
+              <div className="border-b border-icom/15 last:border-0 py-5">
+                <dt className="font-semibold">Hours</dt>
+                <dd className="mt-1">{museum.notice ? "No reopening date yet. Check with the museum before you travel." : "Not published yet. Contact the museum before you travel."}</dd>
+              </div>
+            )}
+            {hasHours && (
+              <div className="border-b border-icom/15 last:border-0 py-5">
                 <dt className="font-semibold">Hours</dt>
                 {museum.operatingHours.map((line) => (
                   <dd key={line.day} className="mt-1 flex flex-wrap justify-between gap-x-6"><span>{line.day}</span><span>{line.hours}</span></dd>
@@ -121,15 +130,15 @@ export function MuseumDetail() {
               </div>
             )}
             {museum.admission && (
-              <div className="border-b border-line py-5">
+              <div className="border-b border-icom/15 last:border-0 py-5">
                 <dt className="font-semibold">Admission</dt>
                 {museum.admission.replace(/^Standard: /, "").split(" / ").map((price) => <dd key={price} className="mt-1">{price}</dd>)}
               </div>
             )}
-            <div className="border-b border-line py-5">
+            <div className="border-b border-icom/15 last:border-0 py-5">
               <dt className="font-semibold">Where</dt>
-              <dd className="mt-1">{online ? "Online, from anywhere" : place}</dd>
-              {!online && museum.type !== "Organization" && (
+              <dd className="mt-1">{online ? "Online, from anywhere" : museum.location || museum.region ? place : "Address not published yet"}</dd>
+              {!online && (museum.location || museum.region) && museum.type !== "Organization" && (
                 <dd className="mt-1">
                   <a className="link inline-flex min-h-11 items-center gap-1.5" target="_blank" rel="noopener noreferrer" href={`https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(`${museum.name}, ${place}`)}`}>
                     Look it up on Google Maps <ExternalLink aria-hidden="true" className="size-4" />
@@ -137,17 +146,25 @@ export function MuseumDetail() {
                 </dd>
               )}
             </div>
-            <div className="border-b border-line py-5">
+            <div className="border-b border-icom/15 last:border-0 py-5">
               <dt className="font-semibold">Subject</dt>
               <dd className="mt-1">{museum.culture}</dd>
             </div>
+            {fairs.length > 0 && (
+              <div className="border-b border-icom/15 last:border-0 py-5">
+                <dt className="font-semibold">See it in 360°</dt>
+                {fairs.map((tour) => (
+                  <dd key={tour.year} className="mt-1"><Link to="/virtual-tours" className="link inline-flex min-h-11 items-center">Museum Fair {tour.year} tour</Link></dd>
+                ))}
+              </div>
+            )}
           </dl>
           {museum.website && (
             <a href={museum.website} target="_blank" rel="noopener noreferrer" className="btn btn-primary mt-7 w-full">
               Visit the museum's website <ExternalLink aria-hidden="true" className="size-4" />
             </a>
           )}
-          {!online && <p className="mt-5 text-base text-slate">Hours can change on public holidays. Call ahead before a long trip.</p>}
+          {!online && hasHours && <p className="mt-5 text-base text-slate">Hours can change on public holidays. Call ahead before a long trip.</p>}
         </aside>
       </div>
 
@@ -159,7 +176,7 @@ export function MuseumDetail() {
 
       {others.length > 0 && (
         <section className="wrap pb-24">
-          <h2 className="display display-md mb-8">{online ? "Also online" : "While you're out"}</h2>
+          <h2 className="display display-md mb-8">{online ? "Also online" : "More museums"}</h2>
           <MuseumList museums={others} />
         </section>
       )}

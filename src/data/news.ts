@@ -14,6 +14,13 @@ export interface NewsItem {
 
 export const NEWS: NewsItem[] = [
   {
+    title: "The 2027 Museum Day theme: innovation and change",
+    when: "December 2026",
+    body: "ICOM's theme for 18 May 2027 is “Museums as a source of innovation and change”. ICOM will release the poster and toolkit in January 2027.",
+    to: "/themes",
+    link: "See this and past themes",
+  },
+  {
     title: "Both Museum Fairs are now open as virtual tours",
     when: "December 2026",
     photo: "vr-floor",
@@ -34,7 +41,7 @@ export const NEWS: NewsItem[] = [
   {
     title: "Museum Fair 2026: Woven in Time",
     when: "May 2026",
-    body: "The second fair ran under the International Museum Day theme, “Museums Uniting a Divided World”.",
+    body: "The second fair ran under the International Museum Day theme, “Museums uniting a divided world”.",
     to: "/events",
     link: "Read about the fair",
   },

@@ -1,30 +1,25 @@
 import { useState } from "react";
-import { Link } from "react-router-dom";
 import { FAIR_OBJECTS } from "../data/objects";
 import { photoSources } from "../data/photos";
 import { cn } from "../lib/utils";
-import { HolidayStars } from "./HolidayStars";
+import { Basket } from "./Basket";
 import { Photo } from "./ui";
 
-/** The opening view: choose an object and it sets the colour of the room. */
-export function HeroObjects() {
+/** Choose an object from the fair and look at it up close. */
+export function FairObjects() {
   const [current, setCurrent] = useState(FAIR_OBJECTS[0]);
 
   return (
     <section
-      className="on-dark relative isolate overflow-hidden text-white transition-colors duration-700 lg:grid lg:min-h-[min(calc(100svh-5.5rem),56rem)] lg:grid-cols-[minmax(0,6fr)_minmax(0,7fr)]"
-      style={{ backgroundColor: current.room }}
+      className="slab on-dark bg-icom text-white lg:grid lg:min-h-[44rem] lg:grid-cols-[minmax(0,6fr)_minmax(0,7fr)]"
     >
+      <Basket points={16} className="absolute -bottom-64 -left-64 -z-10 size-[56rem] text-[#3f78cc] opacity-40" />
       <div className="flex flex-col justify-between gap-10 px-5 pt-12 pb-10 sm:px-8 lg:py-16 lg:pr-10 lg:pl-[max(3rem,calc((100vw-1440px)/2+3rem))]">
         <div>
-          <h1 className="display display-xl">The things Uganda kept</h1>
+          <h2 className="display display-lg">The things Uganda kept</h2>
           <p className="lede mt-6 max-w-[34ch] lg:mt-8">
-            Typewriters, gourds, coins and the people who look after them. ICOM Uganda is the national network of museums and museum professionals.
+            Typewriters, gourds, coins and cameras, all shown at our Museum Fairs. Pick one to look closer.
           </p>
-          <div className="mt-8 flex flex-wrap gap-3">
-            <Link to="/museums" className="btn btn-light">Find a museum</Link>
-            <Link to="/virtual-tours" className="btn btn-outline-light">Take a virtual tour</Link>
-          </div>
         </div>
         <div className="hidden lg:block"><ObjectPicker current={current.id} onPick={setCurrent} /></div>
       </div>
@@ -35,12 +30,10 @@ export function HeroObjects() {
           name={current.photo}
           alt={current.alt}
           focus={current.focus}
-          eager
           sizes="(min-width: 1024px) 55vw, 100vw"
           className="object-in absolute inset-0 rounded-none"
         />
-        <HolidayStars />
-        <figcaption aria-live="polite" className="absolute bottom-5 left-5 z-20 max-w-[min(19rem,calc(100%-7rem))] rounded-xs bg-white px-5 py-4 text-ink shadow-[0_2px_14px_rgb(0_0_0/.28)] sm:left-8 lg:bottom-16 lg:-left-6">
+        <figcaption aria-live="polite" className="glass absolute bottom-5 left-5 z-20 max-w-[min(19rem,calc(100%-7rem))] rounded-[1.25rem] px-5 py-4 text-ink sm:left-8 lg:bottom-16 lg:-left-6">
           <strong className="display display-sm block">{current.name}</strong>
           <span className="mt-1 block text-base leading-snug">{current.note}</span>
         </figcaption>
@@ -61,7 +54,7 @@ function ObjectPicker({ current, onPick }: { current: string; onPick: (object: (
           aria-pressed={object.id === current}
           aria-label={object.name}
           className={cn(
-            "size-14 shrink-0 overflow-hidden rounded-photo border-2 transition sm:size-16",
+            "size-14 shrink-0 overflow-hidden rounded-md border-2 transition sm:size-16",
             object.id === current ? "border-white" : "border-transparent opacity-75 hover:opacity-100",
           )}
         >

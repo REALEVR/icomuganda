@@ -83,7 +83,7 @@ export function Game() {
         breadcrumbs={[{ name: "Home", url: origin }, { name: "Quizzes", url: `${origin}/game` }, { name: GAMES[game].title, url: `${origin}/game/${game}` }]}
       />
       {/* Smaller than other pages' headings, so the first question is in view. */}
-      <header className="wrap pt-8 pb-8 lg:pt-10">
+      <header className="wrap pt-28 pb-8 lg:pt-32">
         <Link to="/game" className="link inline-flex min-h-11 items-center">← Both quizzes</Link>
         <h1 className="display display-lg mt-2">{GAMES[game].title}</h1>
         <p className="mt-3 text-slate">{GAMES[game].intro}</p>
@@ -107,11 +107,11 @@ function ChooseGame({ origin }: { origin: string }) {
           <li key={game}>
             <Link to={`/game/${game}`} className="group block">
               {game === "world" ? (
-                <span className="relative block aspect-[4/3] overflow-hidden rounded-photo bg-loom"><Weave reach={900} className="absolute inset-0 h-full w-full scale-125" /></span>
+                <span className="relative block aspect-[4/3] overflow-hidden rounded-photo bg-icom-deep"><Weave reach={900} className="absolute inset-0 h-full w-full scale-125" /></span>
               ) : (
                 <Photo name="gourd" alt="" eager className="aspect-[4/3]" />
               )}
-              <span className="display display-md mt-6 flex items-center justify-between gap-4 decoration-coral decoration-3 underline-offset-6 group-hover:underline">
+              <span className="display display-md mt-6 flex items-center justify-between gap-4 decoration-icom-light decoration-3 underline-offset-6 group-hover:underline">
                 {GAMES[game].title}
                 <ArrowRight aria-hidden="true" className="size-7 shrink-0 transition-transform group-hover:translate-x-1" />
               </span>
@@ -192,10 +192,10 @@ function Round({ game }: { game: GameId; key?: string }) {
             {question.photo ? (
               <Photo key={question.photo} name={question.photo} alt={question.alt ?? ""} eager className="object-in aspect-[3/2] lg:col-span-7" sizes="(min-width: 1024px) 58vw, 100vw" />
             ) : (
-              <div className="on-dark relative flex min-h-56 items-end overflow-hidden rounded-photo bg-loom p-6 text-white sm:p-10 lg:col-span-7 lg:min-h-[26rem]">
+              <div className="on-dark relative flex min-h-56 items-end overflow-hidden rounded-photo bg-icom-deep p-6 text-white sm:p-10 lg:col-span-7 lg:min-h-[26rem]">
                 <Weave reach={900} className="absolute inset-0 h-full w-full opacity-45" />
                 <div key={question.question} className="object-in relative">
-                  <p className="mb-3 text-sand">Question {index + 1} of {questions.length}</p>
+                  <p className="mb-3 text-mist">Question {index + 1} of {questions.length}</p>
                   <h2 className="display display-lg max-w-[18ch]">{question.question}</h2>
                 </div>
               </div>
@@ -214,8 +214,8 @@ function Round({ game }: { game: GameId; key?: string }) {
                       onClick={() => choose(option)}
                       aria-disabled={guess !== null}
                       className={cn(
-                        "flex min-h-14 items-center justify-between gap-4 rounded-md border-2 px-5 py-3 text-left font-medium",
-                        guess === null && "border-[#8595a0] hover:border-icom hover:bg-wall",
+                        "flex min-h-14 items-center justify-between gap-4 rounded-full border-2 bg-white/70 px-6 py-3 text-left font-medium",
+                        guess === null && "border-[#8595a0] hover:border-icom hover:bg-white",
                         guess !== null && "border-line",
                         right && "border-[#0b6b3a] bg-[#e7f5ec]",
                         wrong && "border-[#a8201a] bg-[#fdeeed]",

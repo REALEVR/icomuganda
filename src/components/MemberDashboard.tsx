@@ -25,7 +25,7 @@ export function MemberDashboard({ user }: { user: User }) {
         {user.photoURL && <img src={user.photoURL} alt="" referrerPolicy="no-referrer" className="size-7 rounded-full" />}
         {firstName}
       </button>
-      <dialog ref={panel} aria-label="Your account" className="m-auto w-[min(28rem,calc(100vw-2rem))] rounded-md bg-white p-7 text-ink backdrop:bg-ink/60">
+      <dialog ref={panel} aria-label="Your account" className="m-auto w-[min(28rem,calc(100vw-2rem))] rounded-[1.75rem] bg-white p-7 text-ink backdrop:bg-ink/60">
         <div className="flex items-start justify-between gap-4">
           <div className="min-w-0">
             <h2 className="display display-sm">{user.displayName || "Signed in"}</h2>

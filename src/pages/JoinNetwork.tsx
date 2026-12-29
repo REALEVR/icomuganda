@@ -99,7 +99,7 @@ export function JoinNetwork() {
 
         <div className="lg:col-span-7 lg:col-start-6">
           {status === "done" ? (
-            <div role="status" className="border-l-4 border-teal bg-wall p-7 sm:p-10">
+            <div role="status" className="pane p-7 sm:p-10">
               <h2 className="display display-md">Application received</h2>
               <p className="mt-4 max-w-[48ch] text-slate">Thank you. ICOM Uganda will review it, and once approved your museum will appear in the public directory with a link to your website.</p>
               <Link to="/museums" className="btn btn-primary mt-7">See the directory</Link>

@@ -6,7 +6,7 @@ export const YEARLY_DATES = [
     month: 5,
     day: 18,
     description: "Museums everywhere open up on the same day, led by ICOM. The Museum Fair is held in the days before it.",
-    link: "https://icom.museum/en/international-museum-day/",
+    link: "https://icom.museum/en/international-museum-day-2/",
     linkLabel: "About International Museum Day",
   },
   {

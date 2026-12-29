@@ -107,7 +107,7 @@ export function Chatbot() {
     }
   };
 
-  const linkClass = "inline-flex min-h-10 items-center rounded-md border border-icom px-3 text-[0.9375rem] font-semibold text-icom hover:bg-icom hover:text-white";
+  const linkClass = "inline-flex min-h-10 items-center rounded-full border border-icom px-4 text-[0.9375rem] font-semibold text-icom hover:bg-icom hover:text-white";
 
   if (!isOpen) {
     return (
@@ -116,7 +116,7 @@ export function Chatbot() {
         type="button"
         onClick={() => setIsOpen(true)}
         aria-haspopup="dialog"
-        className="fixed right-4 bottom-4 z-30 inline-flex size-13 items-center justify-center gap-2 rounded-full border border-white/25 bg-ink font-semibold text-white shadow-lg hover:bg-icom sm:size-auto sm:min-h-12 sm:rounded-md sm:px-4"
+        className="glass-dark fixed right-4 bottom-4 z-30 inline-flex size-13 items-center justify-center gap-2 rounded-full font-semibold hover:bg-icom sm:size-auto sm:min-h-13 sm:px-5"
       >
         <MessageCircle aria-hidden="true" className="size-5" />
         <span className="max-sm:sr-only">Ask us</span>
@@ -129,11 +129,11 @@ export function Chatbot() {
       role="dialog"
       aria-label="Museum guide"
       onKeyDown={(e) => e.key === "Escape" && close()}
-      className="fixed inset-x-0 bottom-0 z-50 flex h-[min(38rem,85dvh)] flex-col overflow-hidden rounded-t-md border border-line bg-white shadow-2xl sm:right-4 sm:bottom-4 sm:left-auto sm:w-[25rem] sm:rounded-md"
+      className="fixed inset-x-0 bottom-0 z-50 flex h-[min(38rem,85dvh)] flex-col glass overflow-hidden rounded-t-[1.75rem] !bg-white/85 sm:right-4 sm:bottom-4 sm:left-auto sm:w-[25rem] sm:rounded-[1.75rem]"
     >
-      <header className="on-dark flex items-center justify-between bg-loom py-2 pr-2 pl-5 text-white">
+      <header className="on-dark flex items-center justify-between bg-icom-deep py-2 pr-2 pl-5 text-white">
         <h2 className="display display-sm">Museum guide</h2>
-        <button type="button" onClick={close} aria-label="Close chat" className="flex size-12 items-center justify-center rounded-md hover:bg-white/10">
+        <button type="button" onClick={close} aria-label="Close chat" className="flex size-12 items-center justify-center rounded-full hover:bg-white/10">
           <X aria-hidden="true" className="size-5" />
         </button>
       </header>
