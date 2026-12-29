@@ -150,7 +150,7 @@ export function MediaGallery() {
             {photos.slice(0, count).map((photo) => {
               const ratio = photo.width / photo.height;
               return (
-                <li key={photo.id} style={{ flex: `${ratio} 1 calc(${ratio} * var(--row))`, maxWidth: `calc(${ratio} * var(--row) * 1.7)` }}>
+                <li key={photo.id} style={{ flex: `${ratio} 1 calc(${ratio} * var(--row))` }}>
                   <button
                     type="button"
                     onClick={() => change({ photo: String(photo.id) })}
