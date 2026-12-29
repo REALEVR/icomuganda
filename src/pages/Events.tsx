@@ -49,7 +49,7 @@ export function Events() {
           <p className="text-sand">12 to 14 May 2026, Emin Pasha Hotel, Nakasero, Kampala</p>
           <h2 className="display display-xl mt-4 max-w-[8ch]">Woven in Time</h2>
           <p className="lede mt-6 max-w-[38ch]">
-            The second Museum Fair asked each museum to bring one thread: an artefact, a story or a new work about memory and identity. The theme that year was “Museums Uniting a Divided World”.
+            The second Museum Fair asked each museum to bring one thread: an artefact, a story or a new work about memory and identity. The International Museum Day theme that year was “Museums Uniting a Divided World”, which sees museums as bridges between people.
           </p>
           <Link to="/virtual-tours" className="btn btn-light mt-8">Walk through it in 360°</Link>
         </div>
@@ -61,9 +61,12 @@ export function Events() {
             <p className="text-slate">May 2025</p>
             <h2 className="display display-lg mt-3">The first Museum Fair</h2>
             <p className="lede mt-5 text-slate">
-              Museums, professionals and artists shared one room for the first time, ahead of International Museum Day.
+              Museums, professionals and artists shared one room for the first time, ahead of International Museum Day. ICOM's theme was “The Future of Museums in Rapidly Changing Communities”.
             </p>
-            <p className="mt-5"><Link to="/media" className="link inline-flex min-h-11 items-center">See the photographs</Link></p>
+            <p className="mt-4 text-slate">
+              The national celebration followed in Kabale on 18 May, under the theme “Preserving Heritage, Transforming Communities”.
+            </p>
+            <p className="mt-5 flex flex-wrap gap-x-6"><Link to="/virtual-tours" className="link inline-flex min-h-11 items-center">Walk through it in 360°</Link><Link to="/media" className="link inline-flex min-h-11 items-center">See the photographs</Link></p>
           </div>
           <Photo name="fair-floor" alt="Visitors gather around plinths in a bright gallery at the 2025 Museum Fair" className="aspect-[3/2] lg:col-span-8" sizes="(min-width: 1024px) 66vw, 100vw" />
           <Photo name="officers" alt="Two uniformed officers and a visitor read a display book together" className="aspect-[3/2] lg:col-span-6" />
