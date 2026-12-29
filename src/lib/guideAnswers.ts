@@ -161,10 +161,10 @@ const TOPICS: Topic[] = [
     }),
   },
   {
-    match: /\b(game|quiz|play|leaderboard)\b/,
+    match: /\b(games?|quiz|quizzes|play|scores?|leaderboard)\b/,
     weight: 3,
     answer: () => ({
-      text: "We have two quizzes: one about famous museums around the world, and one about objects from the Museum Fair. Anyone can play. Sign in with Google at the end if you want to save your score.",
+      text: "We have two quizzes: one about famous museums around the world, and one about objects from the Museum Fair. Anyone can play. Your scores are saved on your own device, and you don't need an account.",
       links: [{ label: "Museums of the world", href: "/game/world" }, { label: "Object quiz", href: "/game/objects" }],
     }),
   },
