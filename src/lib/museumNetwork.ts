@@ -15,12 +15,10 @@ import { db } from "./firebase";
 /**
  * The East African Museum Network data layer.
  *
- * Flow: a museum submits an application (`museumApplications`, public
- * create only) -> a signed-in network admin (see lib/admin.ts) reviews it
- * in /admin/museums -> on approval a public record is published to
- * `museums` (public read-only) which immediately appears, categorised by
- * country / region / culture, in the public Directory at /museums and
- * links straight out to the museum's own website.
+ * New applications arrive by email from /join-network. This layer serves the
+ * review page at /admin/museums and the extra listings in the directory. It
+ * needs a Firestore database, which the project in firebase-applet-config.json
+ * does not have yet.
  */
 
 export type ApplicationStatus = "pending" | "approved" | "rejected";
@@ -69,30 +67,6 @@ export interface NetworkMuseumRecord {
 
 const APPLICATIONS_COLLECTION = "museumApplications";
 const MUSEUMS_COLLECTION = "museums";
-
-export interface MuseumApplicationInput {
-  museumName: string;
-  country: string;
-  region: string;
-  culture: string;
-  type: string;
-  description: string;
-  website?: string;
-  contactName: string;
-  contactEmail: string;
-  contactPhone?: string;
-  logoUrl?: string;
-  imageUrl?: string;
-}
-
-export async function submitMuseumApplication(input: MuseumApplicationInput): Promise<string> {
-  const ref = await addDoc(collection(db, APPLICATIONS_COLLECTION), {
-    ...input,
-    status: "pending" as ApplicationStatus,
-    submittedAt: serverTimestamp(),
-  });
-  return ref.id;
-}
 
 export async function listApplications(): Promise<MuseumApplication[]> {
   const snap = await getDocs(
