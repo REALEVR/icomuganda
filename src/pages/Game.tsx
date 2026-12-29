@@ -1,33 +1,14 @@
-import { useEffect, useRef, useState } from "react";
+import { useRef, useState } from "react";
 import { Link, Navigate, useParams } from "react-router-dom";
-import { GoogleAuthProvider, User, onAuthStateChanged, signInWithPopup, signOut } from "firebase/auth";
-import { doc, getDoc, setDoc, updateDoc } from "firebase/firestore";
 import { ArrowRight, Check, X } from "lucide-react";
-import { GoogleSignInButton } from "../components/GoogleSignInButton";
-import { Leaderboard } from "../components/Leaderboard";
 import { SEO } from "../components/SEO";
 import { PageIntro, Photo, Weave } from "../components/ui";
 import { QUIZ } from "../data/quiz";
 import { WORLD_QUIZ, WORLD_ROUND } from "../data/worldQuiz";
-import { auth, db } from "../lib/firebase";
+import { clearScores, readScores, saveRound, type SavedRound } from "../lib/scores";
 import { cn } from "../lib/utils";
 
 const POINTS = 10;
-
-/** Saves points to the player's running total and returns the new total. */
-async function addPoints(user: User, points: number): Promise<number> {
-  const ref = doc(db, "users", user.uid);
-  const snap = await getDoc(ref);
-  const now = new Date().toISOString();
-  const displayName = user.displayName || "Player";
-  if (!snap.exists()) {
-    await setDoc(ref, { uid: user.uid, email: user.email || "", displayName, score: points, createdAt: now, updatedAt: now });
-    return points;
-  }
-  const total = (snap.data().score || 0) + points;
-  if (points > 0) await updateDoc(ref, { score: total, updatedAt: now, displayName });
-  return total;
-}
 
 interface Question {
   question: string;
@@ -94,6 +75,7 @@ export function Game() {
 }
 
 function ChooseGame({ origin }: { origin: string }) {
+  const [{ best }] = useState(readScores);
   return (
     <>
       <SEO
@@ -116,6 +98,7 @@ function ChooseGame({ origin }: { origin: string }) {
                 <ArrowRight aria-hidden="true" className="size-7 shrink-0 transition-transform group-hover:translate-x-1" />
               </span>
               <span className="mt-2 block text-slate">{GAMES[game].intro}</span>
+              {best[game] && <span className="mt-2 block font-semibold">Your best: {best[game].right} of {best[game].of}</span>}
             </Link>
           </li>
         ))}
@@ -129,32 +112,11 @@ function Round({ game }: { game: GameId; key?: string }) {
   const [index, setIndex] = useState(0);
   const [guess, setGuess] = useState<string | null>(null);
   const [round, setRound] = useState(0);
-  const [user, setUser] = useState<User | null>(null);
-  const [total, setTotal] = useState<number | null>(null);
-  const [saveError, setSaveError] = useState(false);
-  const [signingIn, setSigningIn] = useState(false);
-  const saving = useRef(false);
+  const [saved, setSaved] = useState<SavedRound | null>(null);
   const board = useRef<HTMLDivElement>(null);
 
   const finished = index === questions.length;
   const question = questions[index];
-
-  useEffect(() => onAuthStateChanged(auth, setUser), []);
-
-  // Save the round once: when it ends, or when a guest signs in afterwards.
-  useEffect(() => {
-    if (!finished || !user || total !== null || saving.current) return;
-    saving.current = true;
-    addPoints(user, round * POINTS)
-      .then(setTotal)
-      .catch((err) => {
-        console.error(err);
-        setSaveError(true);
-      })
-      .finally(() => {
-        saving.current = false;
-      });
-  }, [finished, user, total, round]);
 
   const choose = (option: string) => {
     if (guess) return;
@@ -163,6 +125,7 @@ function Round({ game }: { game: GameId; key?: string }) {
   };
   const next = () => {
     board.current?.scrollIntoView({ block: "start" });
+    if (index === questions.length - 1) setSaved(saveRound(game, round, questions.length, round * POINTS));
     setGuess(null);
     setIndex(index + 1);
   };
@@ -171,20 +134,8 @@ function Round({ game }: { game: GameId; key?: string }) {
     setIndex(0);
     setGuess(null);
     setRound(0);
-    setTotal(null);
-    setSaveError(false);
+    setSaved(null);
   };
-  const signIn = async () => {
-    setSigningIn(true);
-    try {
-      await signInWithPopup(auth, new GoogleAuthProvider());
-    } catch (err) {
-      console.error(err);
-    } finally {
-      setSigningIn(false);
-    }
-  };
-
   return (
       <div ref={board} className="wrap scroll-mt-24 pb-24 lg:scroll-mt-28 lg:pb-32">
         {!finished ? (
@@ -241,25 +192,51 @@ function Round({ game }: { game: GameId; key?: string }) {
         ) : (
           <div className="grid gap-14 border-t border-ink pt-10 lg:grid-cols-2 lg:gap-20">
             <div>
-              <h2 className="display display-lg" role="status">You got {round} of {questions.length}</h2>
+              <div role="status"><h2 className="display display-lg">You got {round} of {questions.length}</h2></div>
               <p className="lede mt-4 text-slate">
-                {total !== null ? `Saved. Your total is now ${total} points.` : `That's ${round * POINTS} points.`}
-                {!user && " Sign in with Google to save them and see the leaderboard."}
+                That's {round * POINTS} points.{saved?.newBest && " It's your best score yet."}
               </p>
-              {saveError && <p role="alert" className="mt-3 font-medium text-[#a8201a]">Your score didn't save. Check your connection and play again.</p>}
               <div className="mt-8 flex flex-wrap items-center gap-4">
                 <button type="button" onClick={restart} className="btn btn-primary">Play again</button>
                 <Link to={game === "world" ? "/game/objects" : "/game/world"} className="btn btn-outline">Try the other quiz</Link>
-                {user ? (
-                  <button type="button" onClick={() => signOut(auth)} className="link min-h-11">Sign out {user.displayName}</button>
-                ) : (
-                  <GoogleSignInButton onClick={signIn} isLoading={signingIn} />
-                )}
               </div>
             </div>
-            {user && <Leaderboard user={user} refresh={total} />}
+            {saved && <YourScores saved={saved} onClear={() => setSaved(null)} />}
           </div>
         )}
       </div>
+  );
+}
+
+function YourScores({ saved: { scores, kept }, onClear }: { saved: SavedRound; onClear: () => void }) {
+  const clear = () => {
+    if (!confirm("Clear your quiz scores on this device?")) return;
+    clearScores();
+    onClear();
+  };
+  const rows = [
+    ...(["world", "objects"] as const).map((game) => [`Best in ${GAMES[game].title}`, scores.best[game] ? `${scores.best[game].right} of ${scores.best[game].of}` : "Not played yet"]),
+    ["Rounds played", scores.rounds],
+    ["Total points", scores.points],
+  ];
+  return (
+    <section>
+      <h2 className="display display-md mb-5">Your scores</h2>
+      <dl className="border-t border-ink">
+        {rows.map(([label, value]) => (
+          <div key={label} className="flex min-h-13 items-center justify-between gap-4 border-b border-line px-2">
+            <dt>{label}</dt>
+            <dd className="shrink-0 font-semibold">{value}</dd>
+          </div>
+        ))}
+      </dl>
+      {kept ? (
+        <p className="mt-4 text-base text-slate">
+          Saved on this device only. <button type="button" onClick={clear} className="link min-h-11">Clear my scores</button>
+        </p>
+      ) : (
+        <p role="alert" className="mt-4 font-medium text-[#a8201a]">Your browser is blocking storage, so this score won't be saved.</p>
+      )}
+    </section>
   );
 }
