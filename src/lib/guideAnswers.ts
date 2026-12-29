@@ -1,4 +1,5 @@
 import { MUSEUMS_DATA, Museum } from "../data/museums";
+import { MUSEUM_DAY_THEMES, currentTheme } from "../data/themes";
 import { MUSEUM_DAY_TOURS, MUSEUM_TOURS } from "../data/virtualTours";
 
 /**
@@ -45,6 +46,11 @@ const MUSEUM_NAMES: Record<string, RegExp> = {
   5: /\bpolice\b/,
   6: /\b(realvr|realevr|real vr)\b/,
   7: /\b(railways?|trains?|locomotives?)\b/,
+  10: /\b(uganda (national )?museum|national museum)\b/,
+  11: /\b(ateker|iteso|teso|karimojong|karamoja)\b/,
+  12: /\b(koogere|kogere|tooro|toro)\b/,
+  13: /\bbrims\b/,
+  14: /\b(bamasa+ba|masa+ba|bagisu|bugisu|environmental heritage)\b/,
   9: /\b(emot|computers?|computing|museum of technology|technology museum|tech museum)\b/,
 };
 
@@ -53,12 +59,14 @@ const ADMISSION = /\b(admission|entry|entrance|tickets?|fees?|cost|costs|price|p
 
 const CONFIRM = "Please check with the museum before you travel, as times and prices can change.";
 
-const hoursOf = (m: Museum) => m.operatingHours.map((h) => `${h.day}, ${h.hours}`).join("; ");
+const hoursOf = (m: Museum) => m.notice || m.operatingHours.map((h) => `${h.day}, ${h.hours}`).join("; ") || "ask the museum";
+const admissionOf = (m: Museum) => m.admission || "ask the museum";
+const placeOf = (m: Museum) => m.location || m.region || "address not published";
 const museumLink = (m: Museum): GuideLink => ({ label: m.name, href: `/museums/${m.id}` });
 
 function describeMuseum(m: Museum): GuideAnswer {
   return {
-    text: `${m.name}\n${m.description}\n\nWhere: ${m.location}\nOpen: ${hoursOf(m)}\nAdmission: ${m.admission}${
+    text: `${m.name}\n${m.description}\n\nWhere: ${placeOf(m)}\nHours: ${hoursOf(m)}\nAdmission: ${admissionOf(m)}${
       m.region === "Virtual" ? "" : `\n\n${CONFIRM}`
     }`,
     links: [museumLink(m), DIRECTORY],
@@ -116,6 +124,19 @@ const TOPICS: Topic[] = [
     }),
   },
   {
+    match: /\bthemes?\b/,
+    weight: 4,
+    answer: (question) => {
+      const thisYear = /\bthis year\b/.test(question) ? new Date().getFullYear() : 0;
+      const asked = MUSEUM_DAY_THEMES.find((t) => t.year === thisYear || question.includes(String(t.year)));
+      const theme = asked ?? currentTheme();
+      return {
+        text: `The International Museum Day ${theme.year} theme is “${theme.theme}”.\n\n${theme.about}`,
+        links: [{ label: "All themes", href: "/themes" }, { label: "What's on", href: "/events" }],
+      };
+    },
+  },
+  {
     match: /\b(virtual|360|vr|online tours?|tours?)\b/,
     weight: 3,
     answer: () => ({
@@ -151,7 +172,7 @@ const TOPICS: Topic[] = [
     match: /\b(photos?|pictures?|images?|gallery|videos?|media|youtube)\b/,
     weight: 3,
     answer: () => ({
-      text: "You'll find photos and video in our photo gallery, and recordings on our YouTube channel.",
+      text: "Our photo gallery shows the guests, talks and displays from the 2025 and 2026 Museum Fairs. You can pick a year, play a slideshow and save your favourites. Recordings are on our YouTube channel.",
       links: [
         { label: "Photo gallery", href: "/media" },
         { label: "YouTube", href: "https://www.youtube.com/@icomuganda2536" },
@@ -170,7 +191,7 @@ const TOPICS: Topic[] = [
     match: HOURS,
     weight: 2,
     answer: () => ({
-      text: `Opening hours of our founding museums:\n${museums.map((m) => `• ${m.name}: ${hoursOf(m)}`).join("\n")}\n\n${CONFIRM}`,
+      text: `Opening hours in our directory:\n${museums.map((m) => `• ${m.name}: ${hoursOf(m)}`).join("\n")}\n\n${CONFIRM}`,
       links: [DIRECTORY],
     }),
   },
@@ -178,7 +199,7 @@ const TOPICS: Topic[] = [
     match: ADMISSION,
     weight: 2,
     answer: () => ({
-      text: `Admission at our founding museums:\n${museums.map((m) => `• ${m.name}: ${m.admission}`).join("\n")}\n\n${CONFIRM}`,
+      text: `Admission at museums in our directory:\n${museums.map((m) => `• ${m.name}: ${admissionOf(m)}`).join("\n")}\n\n${CONFIRM}`,
       links: [DIRECTORY],
     }),
   },
@@ -191,12 +212,12 @@ const TOPICS: Topic[] = [
     }),
   },
   {
-    match: /\b(museums?|visit|places?|directory|see|where|heritage|kampala|jinja|entebbe)\b/,
+    match: /\b(museums?|visit|places?|directory|see|where|heritage|kampala|jinja|entebbe|soroti|fort portal|wakiso)\b/,
     weight: 1,
     answer: (question) => {
-      const town = ["Kampala", "Jinja", "Entebbe"].find((t) => question.includes(t.toLowerCase()));
+      const town = ["Kampala", "Jinja", "Entebbe", "Soroti", "Fort Portal", "Wakiso"].find((t) => question.includes(t.toLowerCase()));
       const list = town ? museums.filter((m) => m.region === town) : museums;
-      const names = list.map((m) => `• ${m.name}${town ? "" : ` (${m.region === "Virtual" ? "online" : m.region})`}`);
+      const names = list.map((m) => `• ${m.name}${town ? "" : ` (${m.region === "Virtual" ? "online" : m.region || "address not published"})`}`);
       return {
         text: `Museums in our directory${town ? ` in ${town}` : ""}:\n${names.join("\n")}\n\nAsk me about any of them, or see the directory for newer members.`,
         links: [DIRECTORY],
@@ -230,7 +251,7 @@ export function answerFromGuide(message: string, lastMuseumId?: Museum["id"]): G
     if (named.length === 1) return describeMuseum(named[0]);
     if (named.length > 1) {
       return {
-        text: named.map((m) => `${m.name}: ${m.location}. Open ${hoursOf(m)}. Admission: ${m.admission}.`).join("\n\n") + `\n\n${CONFIRM}`,
+        text: named.map((m) => `${m.name}: ${placeOf(m)}. Hours: ${hoursOf(m)}. Admission: ${admissionOf(m)}.`).join("\n\n") + `\n\n${CONFIRM}`,
         links: named.map(museumLink),
       };
     }

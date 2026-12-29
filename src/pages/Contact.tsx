@@ -56,7 +56,7 @@ export function Contact() {
         <div className="lg:col-span-6 lg:col-start-7">
           <h2 className="display display-md mb-7">Send a message</h2>
           {status === "done" ? (
-            <div role="status" className="border-l-4 border-teal bg-wall p-7">
+            <div role="status" className="pane p-7">
               <p className="lede">Your message is on its way. We'll reply by email.</p>
               <button type="button" onClick={() => setStatus("idle")} className="link mt-3 min-h-11">Send another message</button>
             </div>
@@ -79,7 +79,7 @@ export function Contact() {
         loading="lazy"
         allowFullScreen
         referrerPolicy="no-referrer-when-downgrade"
-        className="block h-[28rem] w-full border-0 bg-wall"
+        className="slab mb-3 block h-[28rem] w-[calc(100%-1.5rem)] border-0 bg-white/60 lg:mb-5 lg:w-[calc(100%-2.5rem)]"
       />
 
       <section className="wrap py-20 lg:py-24"><ChatFeedback /></section>

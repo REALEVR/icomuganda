@@ -19,7 +19,7 @@ export const MENU: { title: string; pages: SitePage[] }[] = [
     pages: [
       { label: "Museums", to: "/museums", hint: "Hours, admission, places to visit, directory" },
       { label: "Virtual tours", to: "/virtual-tours", hint: "Walk both Museum Fairs in 360°, VR" },
-      { label: "Photo gallery", to: "/media", hint: "Pictures and video from the fairs, media" },
+      { label: "Photo gallery", to: "/media", hint: "Guests, talks and displays, year by year" },
       { label: "Quizzes", to: "/game", hint: "Play a game, museums of the world, name the object, leaderboard" },
     ],
   },
@@ -27,6 +27,7 @@ export const MENU: { title: string; pages: SitePage[] }[] = [
     title: "Take part",
     pages: [
       { label: "What's on", to: "/events", hint: "Events, Museum Fair, International Museum Day" },
+      { label: "Museum Day themes", to: "/themes", hint: "International Museum Day theme 2027, 2026, 2025 and past years, IMD" },
       { label: "Membership", to: "/membership", hint: "Join ICOM, apply, student, professional" },
       { label: "Register your museum", to: "/join-network", hint: "East African Museum Network, add a museum" },
       { label: "Donate", to: "/donate", hint: "Support, give, pledge" },

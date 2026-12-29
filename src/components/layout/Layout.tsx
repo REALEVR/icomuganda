@@ -3,6 +3,7 @@ import { Outlet, useLocation } from "react-router-dom";
 import type { User } from "firebase/auth";
 import { Navbar } from "./Navbar";
 import { Footer } from "./Footer";
+import { Backdrop } from "../Basket";
 import { isNetworkAdmin } from "../../lib/admin";
 import { LoadBoundary, PageDidNotLoad, withRetry } from "../../lib/loading";
 
@@ -35,6 +36,7 @@ export function Layout() {
 
   return (
     <div className="flex min-h-screen flex-col">
+      <Backdrop />
       <a href="#main" className="btn btn-primary fixed top-2 left-2 z-50 -translate-y-24 focus:translate-y-0">Skip to content</a>
       <Navbar isAdmin={isNetworkAdmin(user)} />
       <main id="main" tabIndex={-1} className="flex-1 outline-none">

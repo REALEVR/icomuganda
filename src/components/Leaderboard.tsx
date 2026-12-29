@@ -36,7 +36,7 @@ export function Leaderboard({ user, refresh }: { user: User; refresh: number | n
       ) : (
         <ol className="border-t border-ink">
           {players.map((player, i) => (
-            <li key={player.id} className={cn("flex min-h-13 items-center gap-4 border-b border-line px-2", player.id === user.uid && "bg-wall font-semibold")}>
+            <li key={player.id} className={cn("flex min-h-13 items-center gap-4 border-b border-line px-2", player.id === user.uid && "bg-white/80 font-semibold")}>
               <span className="w-7 text-slate">{i + 1}</span>
               <span className="min-w-0 flex-1 truncate">{player.displayName || "Player"}{player.id === user.uid && " (you)"}</span>
               <span>{player.score}</span>

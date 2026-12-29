@@ -18,27 +18,26 @@
 }
 
 /* ------------------------------------------------------------------
-   Colour comes from two places: ICOM's own blue, and the woven strands
-   of the 2026 Museum Fair artwork (loom, teal, sky, sand, coral).
+   ICOM's blues: Pantone 287 (#003f90) and Pantone 660 (#7390c4), with a
+   deeper and two paler steps of the same hue. No other accent colour.
    ------------------------------------------------------------------ */
 @theme {
   --font-sans: "Site Helvetica", Helvetica, Arial, sans-serif;
   /* Two weights only, regular and bold. */
   --font-weight-semibold: 700;
 
-  --color-ink: #13222b;
-  --color-slate: #4a5b66;      /* secondary text: 6.9:1 on white */
-  --color-line: #d5dde3;
-  --color-wall: #eef2f5;
+  --color-ink: #10203a;
+  --color-slate: #4a5a74;      /* secondary text: 6.9:1 on white */
+  --color-line: #d3dcea;
+  --color-wall: #edf2fa;
   --color-icom: #003f90;
   --color-icom-deep: #002b63;
-  --color-loom: #22383d;       /* fair artwork background */
-  --color-teal: #17a6a3;       /* strands only, never small text */
-  --color-sky: #8fdde2;
-  --color-sand: #f7e4c3;
-  --color-coral: #f58f7c;
+  --color-icom-light: #7390c4; /* strands and underlines, never small text */
+  --color-sky: #a9c3ec;        /* small text on the deep blue */
+  --color-mist: #dfe9f8;
 
-  --radius-photo: 4px;
+  --radius-photo: 1.25rem;
+  --radius-md: 0.875rem;
 }
 
 html {
@@ -49,7 +48,7 @@ html {
 body {
   margin: 0;
   overflow-x: clip; /* not "hidden", which would stop sticky elements sticking */
-  background: #fff;
+  background: #eaf1fb;
   color: var(--color-ink);
   font-family: var(--font-sans);
   font-size: 1.0625rem;
@@ -63,7 +62,7 @@ body {
   outline-offset: 3px;
   border-radius: 2px;
 }
-.on-dark :focus-visible, .on-dark:focus-visible { outline-color: var(--color-sand); }
+.on-dark :focus-visible, .on-dark:focus-visible { outline-color: var(--color-mist); }
 
 h1, h2, h3, h4 { text-wrap: balance; }
 p { text-wrap: pretty; }
@@ -85,13 +84,14 @@ button:disabled { cursor: not-allowed; }
   .lede { font-size: clamp(1.125rem, 1.05rem + 0.4vw, 1.375rem); line-height: 1.5; }
 
   .btn {
-    @apply inline-flex min-h-12 items-center justify-center gap-2 rounded-md px-6 py-3 text-base font-semibold;
-    transition: background-color .2s, color .2s, border-color .2s;
+    @apply inline-flex min-h-12 items-center justify-center gap-2 rounded-full px-6 py-3 text-base font-semibold;
+    transition: background-color .2s, color .2s, border-color .2s, transform .35s cubic-bezier(.3, 1.6, .5, 1);
   }
-  .btn-primary { @apply bg-icom text-white hover:bg-icom-deep; }
-  .btn-light { @apply bg-white text-ink hover:bg-sand; }
-  .btn-outline { @apply border-2 border-ink/80 text-ink hover:bg-ink hover:text-white; }
-  .btn-outline-light { @apply border-2 border-white/70 text-white hover:bg-white hover:text-ink; }
+  .btn:active { transform: scale(.96); }
+  .btn-primary { @apply bg-icom/92 text-white hover:bg-icom-deep; box-shadow: var(--shine-dark), 0 8px 20px -8px rgb(0 43 99 / .55); }
+  .btn-light { @apply bg-white/95 text-ink hover:bg-white; box-shadow: var(--shine), 0 10px 24px -10px rgb(0 20 60 / .55); }
+  .btn-outline { @apply bg-white/55 text-ink hover:bg-white; box-shadow: var(--shine), 0 0 0 1px rgb(16 32 58 / .5); }
+  .btn-outline-light { @apply bg-icom-deep/45 text-white hover:bg-white hover:text-ink; backdrop-filter: blur(8px) saturate(1.6); box-shadow: inset 0 1px 0 rgb(255 255 255 / .6), inset 0 0 0 1px rgb(255 255 255 / .45); }
 
   .link {
     @apply font-semibold text-icom underline decoration-2 underline-offset-4;
@@ -102,29 +102,71 @@ button:disabled { cursor: not-allowed; }
   .on-dark .link { color: inherit; }
 
   .field {
-    @apply w-full min-h-12 rounded-md border border-[#8595a0] bg-white px-4 py-3 text-base text-ink placeholder:text-[#647682];
+    @apply w-full min-h-12 rounded-md border border-[#7d8da6] bg-white/85 px-4 py-3 text-base text-ink placeholder:text-[#586a77];
   }
   .field:focus { outline: 3px solid var(--color-icom); outline-offset: 0; border-color: transparent; }
   .label { @apply mb-1.5 block text-[0.9375rem] font-semibold text-ink; }
   .hint { @apply font-normal text-slate; }
 
-  .chip { @apply inline-flex min-h-11 items-center rounded-md border border-[#8595a0] px-4 text-[0.9375rem] font-medium text-ink hover:border-ink; }
+  .chip { @apply inline-flex min-h-11 items-center rounded-full border border-[#7d8da6] bg-white/60 px-4 text-[0.9375rem] font-medium text-ink hover:border-ink; }
   .chip[aria-pressed="true"] { @apply border-icom bg-icom text-white; }
 
   .photo { @apply block w-full rounded-photo object-cover; }
   .photo.absolute { height: 100%; }
 }
 
-/* The selvedge: the finished edge of a cloth, in the fair's four strands. */
+/*
+   Liquid glass. "glass" is for the pieces that float above the page: header,
+   filters, captions, chat. Reading areas use "pane", which is clear without the
+   blur, so long lists stay quick on small phones.
+*/
+:root {
+  --shine: inset 0 1px 0 #fff, inset 0 0 0 1px rgb(255 255 255 / .55), inset 0 -8px 14px -10px rgb(0 63 144 / .22);
+  --shine-dark: inset 0 1px 0 rgb(255 255 255 / .5), inset 0 0 0 1px rgb(255 255 255 / .16), inset 0 -8px 14px -10px rgb(255 255 255 / .35);
+}
+.glass {
+  background: rgb(255 255 255 / .78);
+  -webkit-backdrop-filter: blur(14px) saturate(1.7);
+  backdrop-filter: blur(14px) saturate(1.7);
+  box-shadow: var(--shine), 0 0 0 .5px rgb(0 43 99 / .14), 0 14px 36px -14px rgb(0 43 99 / .38);
+}
+.glass-dark {
+  color: #fff;
+  background: rgb(0 36 86 / .68);
+  -webkit-backdrop-filter: blur(14px) saturate(1.7);
+  backdrop-filter: blur(14px) saturate(1.7);
+  box-shadow: var(--shine-dark), 0 14px 36px -14px rgb(0 20 60 / .6);
+}
+.pane {
+  border-radius: 1.75rem;
+  background: linear-gradient(160deg, rgb(255 255 255 / .8), rgb(255 255 255 / .58));
+  box-shadow: var(--shine), 0 20px 50px -30px rgb(0 43 99 / .4);
+}
+@media (prefers-reduced-transparency: reduce), (prefers-contrast: more) {
+  .glass, .pane { background: #fff; -webkit-backdrop-filter: none; backdrop-filter: none; }
+  .glass-dark, .menu { background: var(--color-icom-deep) !important; -webkit-backdrop-filter: none !important; backdrop-filter: none !important; }
+}
+@supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
+  .glass { background: rgb(255 255 255 / .95); }
+  .glass-dark { background: rgb(0 36 86 / .92); }
+}
+
+/* Coloured sections sit on the page as thick, rounded slabs. */
+.slab { position: relative; isolation: isolate; overflow: hidden; margin-inline: .75rem; border-radius: 1.75rem; }
+.slab-first { margin-top: .75rem; }
+@media (min-width: 64rem) {
+  .slab { margin-inline: 1.25rem; border-radius: 2.5rem; }
+  .slab-first { margin-top: 1rem; }
+}
+
+.backdrop { position: fixed; inset: 0; z-index: -1; overflow: hidden; background: linear-gradient(200deg, #dce8fa, #f3f7fd 45%, #e2ecfb); }
+
+/* The rim of the basket: a band of woven triangles. */
 .selvedge {
-  --s: 4px;
-  height: calc(var(--s) * 7);
-  background: linear-gradient(
-    var(--color-coral) 0 calc(var(--s) * 1), transparent 0 calc(var(--s) * 2),
-    var(--color-sand) 0 calc(var(--s) * 3), transparent 0 calc(var(--s) * 4),
-    var(--color-sky) 0 calc(var(--s) * 5), transparent 0 calc(var(--s) * 6),
-    var(--color-teal) 0
-  );
+  height: 28px;
+  background:
+    conic-gradient(from 150deg at 50% 0, var(--color-sky) 60deg, transparent 0) 0 0 / 32px 28px repeat-x,
+    var(--color-icom);
 }
 
 /* Strands draw themselves in once, like thread being pulled through. */
@@ -133,8 +175,18 @@ button:disabled { cursor: not-allowed; }
 .strand-over { animation: over .3s 1.5s backwards; }
 @keyframes over { from { opacity: 0; } }
 
+.basket-in .coil { animation: coil .5s backwards; }
+@keyframes coil { from { opacity: 0; } }
+
 .object-in { animation: object-in .7s cubic-bezier(.2, .7, .1, 1); }
 @keyframes object-in { from { opacity: 0; transform: scale(1.035); } }
+
+@layer components {
+  /* Round buttons in the photograph viewer. */
+  .viewer-key { display: grid; place-items: center; width: 3rem; height: 3rem; border-radius: 999px; background: rgb(255 255 255 / .16); }
+  .viewer-key:hover { background: rgb(255 255 255 / .28); }
+  .viewer-key[aria-pressed="true"] { background: #fff; color: var(--color-icom); }
+}
 
 dialog.menu { max-width: none; max-height: none; }
 dialog.menu[open] { animation: menu-in .28s cubic-bezier(.2, .7, .1, 1); }

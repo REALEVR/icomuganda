@@ -2,10 +2,12 @@ import { Link } from "react-router-dom";
 import { SEO } from "../components/SEO";
 import { PageIntro, Photo, Weave } from "../components/ui";
 import { YEARLY_DATES, nextDate } from "../data/events";
+import { currentTheme } from "../data/themes";
 import { EMAIL, YOUTUBE } from "../data/site";
 
 export function Events() {
   const upcoming = YEARLY_DATES.map((event) => ({ ...event, ...nextDate(event.month, event.day) })).sort((a, b) => a.daysAway - b.daysAway);
+  const theme = currentTheme();
   const origin = typeof window !== "undefined" ? window.location.origin : "";
   return (
     <>
@@ -32,6 +34,13 @@ export function Events() {
               <div>
                 <h3 className="display display-md">{event.title}</h3>
                 <p className="lede mt-3 max-w-[48ch] text-slate">{event.description}</p>
+                {event.id === "imd" && theme.year === event.date.getUTCFullYear() && (
+                  <p className="pane mt-6 max-w-[48ch] px-6 py-5">
+                    <span className="block text-slate">The {theme.year} theme</span>
+                    <strong className="display display-sm mt-1 block">{theme.theme}</strong>
+                    <Link to="/themes" className="link mt-1 inline-flex min-h-11 items-center">See this and past themes</Link>
+                  </p>
+                )}
                 <a href={event.link} target="_blank" rel="noopener noreferrer" className="link mt-3 inline-flex min-h-11 items-center">{event.linkLabel}</a>
               </div>
             </li>
@@ -43,13 +52,13 @@ export function Events() {
         </p>
       </section>
 
-      <section className="on-dark relative isolate overflow-hidden bg-loom text-white">
+      <section className="slab on-dark bg-icom-deep text-white">
         <Weave reach={1400} className="absolute top-1/2 -right-40 -z-10 h-[44rem] w-[44rem] -translate-y-1/2 opacity-30 lg:right-[6%] lg:opacity-100" />
         <div className="wrap py-20 lg:py-32">
-          <p className="text-sand">12 to 14 May 2026, Emin Pasha Hotel, Nakasero, Kampala</p>
+          <p className="text-mist">12 to 14 May 2026, Emin Pasha Hotel, Nakasero, Kampala</p>
           <h2 className="display display-xl mt-4 max-w-[8ch]">Woven in Time</h2>
           <p className="lede mt-6 max-w-[38ch]">
-            The second Museum Fair asked each museum to bring one thread: an artefact, a story or a new work about memory and identity. The International Museum Day theme that year was “Museums Uniting a Divided World”, which sees museums as bridges between people.
+            The second Museum Fair asked each museum to bring one thread: an artefact, a story or a new work about memory and identity. The International Museum Day theme that year was “Museums uniting a divided world”, which sees museums as bridges between people.
           </p>
           <Link to="/virtual-tours" className="btn btn-light mt-8">Walk through it in 360°</Link>
         </div>
@@ -61,7 +70,7 @@ export function Events() {
             <p className="text-slate">May 2025</p>
             <h2 className="display display-lg mt-3">The first Museum Fair</h2>
             <p className="lede mt-5 text-slate">
-              Museums, professionals and artists shared one room for the first time, ahead of International Museum Day. ICOM's theme was “The Future of Museums in Rapidly Changing Communities”.
+              Museums, professionals and artists shared one room for the first time, ahead of International Museum Day. ICOM's theme was “The future of museums in rapidly changing communities”.
             </p>
             <p className="mt-4 text-slate">
               The national celebration followed in Kabale on 18 May, under the theme “Preserving Heritage, Transforming Communities”.
@@ -74,8 +83,8 @@ export function Events() {
         </div>
       </section>
 
-      <section className="bg-wall">
-        <div className="wrap grid gap-x-8 gap-y-10 py-16 md:grid-cols-2 lg:py-20">
+      <section className="wrap pb-20">
+        <div className="pane grid gap-x-8 gap-y-10 p-8 md:grid-cols-2 lg:p-14">
           <div>
             <h2 className="display display-md">Talks and live streams</h2>
             <p className="mt-3 max-w-[46ch] text-slate">Recorded events and discussions are on our YouTube channel.</p>

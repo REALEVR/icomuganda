@@ -31,6 +31,11 @@ const daysCovered = (label: string): number[] => {
   return days;
 };
 
+/** A museum's status line: its notice if it has one, otherwise worked out from its hours. */
+export function museumStatus(museum: Museum): OpenStatus | null {
+  return museum.notice ? { open: false, text: museum.notice } : openStatus(museum.operatingHours);
+}
+
 /** Open or closed right now in Uganda, or null when the hours can't be read. */
 export function openStatus(hours: Museum["operatingHours"] | undefined, now = new Date()): OpenStatus | null {
   if (!hours?.length) return null;

@@ -1,4 +1,8 @@
 import rwMuseumImg from "../assets/images/regenerated_image_1779527214803.webp";
+import ugandaMuseumLogo from "../assets/images/uganda-museum-logo.webp";
+import atekerLogo from "../assets/images/ateker-logo.webp";
+import brimsLogo from "../assets/images/brims-logo.webp";
+import bamasabaLogo from "../assets/images/bamasaba-logo.webp";
 import emotImg from "../assets/images/regenerated_image_1779527212893.png";
 
 export interface Museum {
@@ -21,6 +25,7 @@ export interface Museum {
   admission: string;
   website?: string;
   foundingMember?: boolean;
+  notice?: string; // shown instead of opening times, e.g. a long closure
 }
 
 // Seed / founding members. New institutions join the network through the
@@ -28,6 +33,31 @@ export interface Museum {
 // and — once approved — are published here alongside these founding members,
 // filterable by country, region, and culture across East Africa.
 export const MUSEUMS_DATA: Museum[] = [
+  // The national museum leads every list.
+  {
+    id: 10,
+    name: "Uganda Museum",
+    region: "Kampala",
+    country: "Uganda",
+    culture: "Ethnographic & Indigenous Culture",
+    type: "National",
+    img: ugandaMuseumLogo,
+    logo: ugandaMuseumLogo,
+    gallery: [],
+    photos: [
+      { name: "stamps", alt: "The Uganda Museum's wall of postage stamps at Museum Fair 2025" },
+      { name: "visitor", alt: "A visitor reads the Uganda Museum's wall of stamps at Museum Fair 2025" },
+    ],
+    tags: ["National museum", "Ethnography", "Archaeology", "Natural history", "Music", "Stamps"],
+    description: "Uganda's national museum, founded in 1908 and on Kira Road since 1954.",
+    detailedDescription: "The national collection holds more than 200,000 artefacts, specimens and records, from archaeology and natural history to everyday life and musical instruments. At Museum Fair 2025 it showed 104 Ugandan stamps from 1963 to 1976, given by Mihir K. Patel, whose family left when Indians were expelled from Uganda.",
+    operatingHours: [],
+    notice: "Closed for renovation",
+    mapEmbed: "",
+    location: "Plot 5, Kira Road, Kampala",
+    admission: "",
+    website: "https://museums.tourism.go.ug/"
+  },
   {
     id: 1,
     name: "URA Museum",
@@ -195,6 +225,94 @@ export const MUSEUMS_DATA: Museum[] = [
     location: "Kampala, Uganda",
     admission: "Students: UGX 2,000 / Adults: UGX 10,000",
     foundingMember: true
+  },
+  // Shown at the Museum Fairs. Descriptions follow each museum's own panel in the
+  // virtual tours. Hours, prices and places are left empty where none are published.
+  {
+    id: 11,
+    name: "Ateker Museum",
+    region: "Soroti",
+    country: "Uganda",
+    culture: "Ethnographic & Indigenous Culture",
+    type: "Community",
+    img: atekerLogo,
+    logo: atekerLogo,
+    gallery: [],
+    photos: [
+      { name: "ateker-pot", alt: "A person in a white cap reaches into a large clay drinking pot" },
+      { name: "string-art", alt: "A colourful figure of a woman carrying a pot, made from wound thread, above a carved wooden mortar" },
+      { name: "ateker-visit", alt: "Three visitors examine a carved wooden mortar at the Ateker Museum display" },
+    ],
+    tags: ["Ateker", "Iteso", "Karimojong", "Langi", "Turkana", "Community"],
+    description: "The heritage of the Ateker peoples: Nyangatom, Topotha, Turkana, Iteso, Jie, Karimojong and Langi.",
+    detailedDescription: "The museum collects and exhibits both objects and living traditions. Its Youth Heritage Hub trains young people and women in skills rooted in their culture. At Museum Fair 2026 it showed the amoti na ajon, a drinking pot, and the adere, a calabash that people in conflict share after making peace.",
+    operatingHours: [{ day: "Tuesday - Sunday", hours: "9:00 AM - 6:00 PM" }],
+    mapEmbed: "",
+    location: "Kichinjaji, Nyerere Road, Soroti",
+    admission: "",
+    website: "https://atekermuseum.org"
+  },
+  {
+    id: 12,
+    name: "Koogere Museum",
+    region: "Fort Portal",
+    country: "Uganda",
+    culture: "Ethnographic & Indigenous Culture",
+    type: "Community",
+    img: "",
+    gallery: [],
+    photos: [
+      { name: "koogere-curator", alt: "A person in a barkcloth crown holds a black milk pot beside baskets and gourds" },
+      { name: "koogere-pot", alt: "A black endembezi pot with a woven lid, resting in a raffia ring" },
+    ],
+    tags: ["Tooro", "Batooro", "Banyoro", "Community"],
+    description: "The cultural heritage of the Tooro Kingdom, kept by the Koogere Foundation.",
+    detailedDescription: "Alice Basemera Adyeri founded the Koogere Foundation in 2016. It began as a youth cultural troupe and now safeguards the culture of Tooro. At Museum Fair 2026 it showed objects of peace: the endembezi, used when someone returns home after a conflict, and the akati kakaramura, a stick that marks a boundary.",
+    operatingHours: [],
+    mapEmbed: "",
+    location: "Beside the Kabarole District headquarters, Fort Portal",
+    admission: ""
+  },
+  {
+    id: 13,
+    name: "BRIMS Heritage Resource Centre",
+    region: "Wakiso",
+    country: "Uganda",
+    culture: "Digital & Contemporary Heritage",
+    type: "Community",
+    img: brimsLogo,
+    logo: brimsLogo,
+    gallery: [],
+    photos: [{ name: "brims-telephone", alt: "A red one-piece telephone standing upright on its dial" }],
+    tags: ["Technology", "Telephones", "Audiovisual", "Mobile museum", "Community"],
+    description: "Vintage technology in Namugongo, with a van that takes the museum to schools and communities.",
+    detailedDescription: "BRIMS keeps vintage and digital objects, and traces how people have communicated over time. Its Mobile Van Museum is a travelling exhibition for communities, schools and cultural institutions that can't easily reach the centre.",
+    operatingHours: [],
+    mapEmbed: "",
+    location: "Jjanda, Namugongo, Wakiso",
+    admission: ""
+  },
+  {
+    id: 14,
+    name: "Museum of Environmental Heritage and Bamasaba Culture",
+    region: "",
+    country: "Uganda",
+    culture: "Natural History & Environment",
+    type: "Community",
+    img: bamasabaLogo,
+    logo: bamasabaLogo,
+    gallery: [],
+    photos: [
+      { name: "gourd", alt: "A polished red-brown isaanda gourd on a white plinth beside a carved wooden tray" },
+      { name: "gourd-talk", alt: "Two visitors talk with a curator over a gourd and a carved tray" },
+    ],
+    tags: ["Bamasaaba", "Bagisu", "Environment", "Trees", "Coffee", "Community"],
+    description: "How Bamasaaba culture and the natural world shape each other. Rooted in nature, inspired by culture.",
+    detailedDescription: "The museum's heritage garden has more than 100 tree species, organic coffee and livestock, and many of its objects are made from what grows there. With Makerere University and Inzu Ya Masaba, it records traditional ecological knowledge and has mapped more than 100 historic water springs.",
+    operatingHours: [],
+    mapEmbed: "",
+    location: "",
+    admission: ""
   }
 ];
 

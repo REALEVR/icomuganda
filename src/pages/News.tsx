@@ -6,7 +6,7 @@ import { NEWS, NewsItem } from "../data/news";
 function Picture({ item, className, ...rest }: { item: NewsItem; className: string; sizes: string; eager?: boolean }) {
   if (item.photo) return <Photo name={item.photo} alt={item.alt ?? ""} className={className} {...rest} />;
   return (
-    <div className={`relative overflow-hidden rounded-photo bg-loom ${className}`}>
+    <div className={`relative overflow-hidden rounded-photo bg-icom-deep ${className}`}>
       <Weave reach={900} className="absolute inset-0 h-full w-full scale-150" />
     </div>
   );
@@ -33,10 +33,10 @@ export function News() {
             <Link to={lead.to} className="link mt-3 inline-flex min-h-11 items-center">{lead.link}</Link>
           </div>
         </article>
-        <div className="grid gap-x-8 gap-y-14 pt-16 md:grid-cols-3 lg:pt-20">
+        <div className="grid gap-x-8 gap-y-14 pt-16 md:grid-cols-2 lg:grid-cols-4 lg:pt-20">
           {rest.map((item) => (
             <article key={item.title}>
-              <Picture item={item} className="aspect-[3/2]" sizes="(min-width: 768px) 33vw, 100vw" />
+              <Picture item={item} className="aspect-[3/2]" sizes="(min-width: 1024px) 25vw, (min-width: 768px) 50vw, 100vw" />
               <p className="mt-5 text-slate">{item.when}</p>
               <h2 className="display display-sm mt-1">{item.title}</h2>
               <p className="mt-3 text-slate">{item.body}</p>
