@@ -5,7 +5,7 @@ import { SEO } from "../components/SEO";
 import { PageIntro } from "../components/ui";
 import { EMAIL } from "../data/site";
 import { GoogleSignInButton } from "../components/GoogleSignInButton";
-import { googleSignIn, initAuth, logout } from "../lib/auth";
+import { googleSignIn, logout, signInProblem, watchUser } from "../lib/auth";
 import { isNetworkAdmin } from "../lib/admin";
 import {
   MuseumApplication,
@@ -28,21 +28,14 @@ export function AdminMuseums() {
   const [error, setError] = useState("");
   const [busyId, setBusyId] = useState<string | null>(null);
 
-  useEffect(() => {
-    const unsubscribe = initAuth(
-      (authedUser) => {
-        setUser(authedUser);
+  useEffect(
+    () =>
+      watchUser((next) => {
+        setUser(next);
         setAuthChecked(true);
-      },
-      () => {
-        setUser(null);
-        setAuthChecked(true);
-      }
-    );
-    return () => {
-      if (unsubscribe) unsubscribe();
-    };
-  }, []);
+      }),
+    [],
+  );
 
   const admin = isNetworkAdmin(user);
 
@@ -127,12 +120,12 @@ export function AdminMuseums() {
               isLoading={signingIn}
               onClick={async () => {
                 setSigningIn(true);
+                setError("");
                 try {
-                  // The sign-in listener can fire before the access token is ready, so use the result directly.
-                  const result = await googleSignIn();
-                  if (result) setUser(result.user);
+                  await googleSignIn();
                 } catch (err) {
                   console.error(err);
+                  setError(signInProblem(err) ?? "");
                 } finally {
                   setSigningIn(false);
                 }
@@ -148,7 +141,7 @@ export function AdminMuseums() {
               {loadingData ? (
                 <p role="status" className="text-slate">Loading applications</p>
               ) : pending.length === 0 ? (
-                <p className="border-t border-ink pt-5 text-slate">Nothing to review. New applications appear here.</p>
+                <p className="border-t border-ink pt-5 text-slate">Nothing to review here. New applications arrive by email at {EMAIL}.</p>
               ) : (
                 <ul className="border-t border-ink">
                   {pending.map((app) => (

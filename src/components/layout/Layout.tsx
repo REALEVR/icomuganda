@@ -19,8 +19,8 @@ export function Layout() {
     let unsubscribe: (() => void) | undefined;
     let left = false;
     withRetry(() => import("../../lib/auth"))
-      .then(({ initAuth }) => {
-        if (!left) unsubscribe = initAuth(setUser, () => setUser(null));
+      .then(({ watchUser }) => {
+        if (!left) unsubscribe = watchUser(setUser);
       })
       .catch((err) => console.error("Sign-in did not load; the rest of the site still works.", err));
     return () => {
