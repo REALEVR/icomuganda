@@ -1,5 +1,5 @@
 import React, { useEffect, useState } from "react";
-import { initAuth, googleSignIn, getAccessToken } from "../lib/auth";
+import { getAccessToken, googleSignIn, signInProblem, watchUser } from "../lib/auth";
 import { GoogleSignInButton } from "./GoogleSignInButton";
 import { Field } from "./form";
 
@@ -15,31 +15,28 @@ export function ChatFeedback() {
   const [needsAuth, setNeedsAuth] = useState(true);
   const [isLoggingIn, setIsLoggingIn] = useState(false);
 
-  useEffect(() => {
-    const unsubscribe = initAuth(
-      (_user, token) => {
-        setNeedsAuth(false);
-        fetchSpaces(token);
-      },
-      () => {
-        setNeedsAuth(true);
-      }
-    );
-    return () => unsubscribe();
-  }, []);
+  // Posting needs a Google Chat token, which a page reload clears, so ask again when it is missing.
+  useEffect(
+    () =>
+      watchUser((user) => {
+        const token = getAccessToken();
+        setNeedsAuth(!user || !token);
+        if (user && token) fetchSpaces(token);
+      }),
+    [],
+  );
 
   const handleLogin = async () => {
     setIsLoggingIn(true);
     setError(null);
     try {
       const result = await googleSignIn();
-      if (result) {
-        setNeedsAuth(false);
-        fetchSpaces(result.accessToken);
-      }
+      if (!result.accessToken) throw new Error("Google sent no access token.");
+      setNeedsAuth(false);
+      fetchSpaces(result.accessToken);
     } catch (err: any) {
       console.error('Login failed:', err);
-      setError("Sign-in didn't finish. Please try again.");
+      setError(signInProblem(err));
     } finally {
       setIsLoggingIn(false);
     }
@@ -78,7 +75,7 @@ export function ChatFeedback() {
     setSending(true);
     setError(null);
     try {
-      const token = await getAccessToken();
+      const token = getAccessToken();
       const response = await fetch(`https://chat.googleapis.com/v1/${selectedSpace}/messages`, {
         method: "POST",
         headers: {
