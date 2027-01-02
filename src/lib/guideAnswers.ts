@@ -57,16 +57,26 @@ const MUSEUM_NAMES: Record<string, RegExp> = {
 const HOURS = /\b(hours?|open(s|ing)?|clos(e|es|ed|ing)|what time|when can i (visit|come|go))\b/;
 const ADMISSION = /\b(admission|entry|entrance|tickets?|fees?|cost|costs|price|prices|how much|free|charge|charges|pay)\b/;
 
+const CONTACT = /\b(contacts?|phone|telephone|number|call|email|e mail|whatsapp|reach)\b/;
+
 const CONFIRM = "Please check with the museum before you travel, as times and prices can change.";
 
 const hoursOf = (m: Museum) => m.notice || m.operatingHours.map((h) => `${h.day}, ${h.hours}`).join("; ") || "ask the museum";
 const admissionOf = (m: Museum) => m.admission || "ask the museum";
 const placeOf = (m: Museum) => m.location || m.region || "address not published";
+const contactOf = (m: Museum) =>
+  [
+    m.contact?.phones && `Phone: ${m.contact.phones.join(" or ")}`,
+    m.contact?.whatsapp && `WhatsApp: ${m.contact.whatsapp}`,
+    m.contact?.email && `Email: ${m.contact.email}`,
+    ...(m.contact?.social?.map((account) => account.label) ?? []),
+    m.contact?.note,
+  ].filter(Boolean).join("\n") || "Contact: not published yet, so please email icomuganda@gmail.com";
 const museumLink = (m: Museum): GuideLink => ({ label: m.name, href: `/museums/${m.id}` });
 
 function describeMuseum(m: Museum): GuideAnswer {
   return {
-    text: `${m.name}\n${m.description}\n\nWhere: ${placeOf(m)}\nHours: ${hoursOf(m)}\nAdmission: ${admissionOf(m)}${
+    text: `${m.name}\n${m.description}\n\nWhere: ${placeOf(m)}\nHours: ${hoursOf(m)}\nAdmission: ${admissionOf(m)}\n${contactOf(m)}${
       m.region === "Virtual" ? "" : `\n\n${CONFIRM}`
     }`,
     links: [museumLink(m), DIRECTORY],
@@ -256,8 +266,8 @@ export function answerFromGuide(message: string, lastMuseumId?: Museum["id"]): G
       };
     }
     const previous = museums.find((m) => m.id === lastMuseumId);
-    const refersBack = /\b(it|there|this|that)\b/.test(question) || question.split(" ").length <= 4;
-    const asksDetail = HOURS.test(question) || ADMISSION.test(question) || /\bwhere\b/.test(question);
+    const refersBack = /\b(it|there|this|that|their|they|them)\b/.test(question) || question.split(" ").length <= 4;
+    const asksDetail = HOURS.test(question) || ADMISSION.test(question) || CONTACT.test(question) || /\bwhere\b/.test(question);
     if (previous && refersBack && asksDetail && !/\bmuseums\b/.test(question)) return describeMuseum(previous);
   }
 
