@@ -5,6 +5,15 @@ import brimsLogo from "../assets/images/brims-logo.webp";
 import bamasabaLogo from "../assets/images/bamasaba-logo.webp";
 import emotImg from "../assets/images/regenerated_image_1779527212893.png";
 
+export interface MuseumContact {
+  note?: string; // whose line it is, when the museum has none of its own
+  phones?: string[]; // as people write them, e.g. "+256 200 999 880"
+  whatsapp?: string;
+  email?: string;
+  address?: string; // only when it adds to "location"
+  social?: { label: string; href: string }[];
+}
+
 export interface Museum {
   id: number | string;
   name: string;
@@ -24,6 +33,7 @@ export interface Museum {
   location: string;
   admission: string;
   website?: string;
+  contact?: MuseumContact;
   foundingMember?: boolean;
   notice?: string; // shown instead of opening times, e.g. a long closure
 }
@@ -56,6 +66,11 @@ export const MUSEUMS_DATA: Museum[] = [
     mapEmbed: "",
     location: "Plot 5, Kira Road, Kampala",
     admission: "",
+    // Source: museums.tourism.go.ug. Checked January 2027.
+    contact: {
+      phones: ["+256 200 999 880"],
+      email: "ugandamuseums@tourism.go.ug",
+    },
     website: "https://museums.tourism.go.ug/"
   },
   {
@@ -75,6 +90,14 @@ export const MUSEUMS_DATA: Museum[] = [
     mapEmbed: "",
     location: "URA Tower, Nakawa, Kampala",
     admission: "Free",
+    website: "https://ura.go.ug",
+    // Source: ura.go.ug. Checked January 2027.
+    contact: {
+      note: "URA's contact centre. Ask for the museum.",
+      phones: ["0800 117 000", "0800 217 000"],
+      whatsapp: "+256 772 140 000",
+      email: "services@ura.go.ug",
+    },
     foundingMember: true
   },
   {
@@ -93,6 +116,14 @@ export const MUSEUMS_DATA: Museum[] = [
     mapEmbed: "",
     location: "Entebbe, Uganda",
     admission: "Free",
+    website: "https://uppc.go.ug",
+    // Source: uppc.go.ug, company profile, August 2026. Checked January 2027.
+    contact: {
+      note: "UPPC head office. Ask for the museum.",
+      phones: ["+256 326 520 250", "0800 205 520"],
+      email: "info@uppc.go.ug",
+      address: "Plot 8-12, Airport Road, Entebbe",
+    },
     foundingMember: true
   },
   {
@@ -112,6 +143,10 @@ export const MUSEUMS_DATA: Museum[] = [
     mapEmbed: "",
     location: "Digital Platform",
     admission: "Free",
+    // Source: its X account. Checked January 2027.
+    contact: {
+      social: [{ label: "Keepers XR on X", href: "https://x.com/KeepersXR" }],
+    },
     foundingMember: true
   },
   {
@@ -131,6 +166,10 @@ export const MUSEUMS_DATA: Museum[] = [
     mapEmbed: "",
     location: "Kampala, Uganda",
     admission: "Standard: UGX 5,000",
+    // Source: ticahealth.org project page. Checked January 2027.
+    contact: {
+      social: [{ label: "Page 4 on Instagram", href: "https://www.instagram.com/page_4.org_/" }],
+    },
     foundingMember: true
   },
   {
@@ -150,6 +189,14 @@ export const MUSEUMS_DATA: Museum[] = [
     mapEmbed: "",
     location: "Kampala, Uganda",
     admission: "Free",
+    website: "https://upf.go.ug",
+    // Source: upf.go.ug/contact-us. Checked January 2027.
+    contact: {
+      note: "Police headquarters. Ask for the museum. In an emergency call 999 or 112.",
+      phones: ["+256 414 233 814", "+256 414 250 613"],
+      email: "info@upf.go.ug",
+      address: "Katalima Road, Naguru, Kampala",
+    },
     foundingMember: true
   },
   {
@@ -169,6 +216,11 @@ export const MUSEUMS_DATA: Museum[] = [
     mapEmbed: "",
     location: "Digital Platform",
     admission: "Free",
+    // Source: RealEVR support contacts. Checked January 2027.
+    contact: {
+      phones: ["+256 771 891 323", "+256 702 742 333"],
+      email: "realevrug@gmail.com",
+    },
     foundingMember: true
   },
   {
@@ -188,6 +240,13 @@ export const MUSEUMS_DATA: Museum[] = [
     mapEmbed: "",
     location: "Jinja Railway Station, Uganda",
     admission: "Standard: UGX 5,000",
+    website: "https://crossculturalfoundation.or.ug/railway-museum/",
+    // Source: crossculturalfoundation.or.ug contact page. Checked January 2027.
+    contact: {
+      note: "The second number and the email belong to the Cross-Cultural Foundation of Uganda, which runs the museum.",
+      phones: ["+256 760 036 597", "+256 393 294 675"],
+      email: "ccfu@crossculturalfoundation.or.ug",
+    },
     foundingMember: true
   },
   {
@@ -206,6 +265,12 @@ export const MUSEUMS_DATA: Museum[] = [
     mapEmbed: "",
     location: "Kampala, Uganda",
     admission: "Members Only",
+    // Source: the contact page of this site. Checked January 2027.
+    contact: {
+      phones: ["+256 704 879 520", "+256 752 499 606"],
+      whatsapp: "+256 704 879 520",
+      email: "icomuganda@gmail.com",
+    },
     foundingMember: true
   },
   {
@@ -224,6 +289,13 @@ export const MUSEUMS_DATA: Museum[] = [
     mapEmbed: "",
     location: "Kampala, Uganda",
     admission: "Students: UGX 2,000 / Adults: UGX 10,000",
+    website: "https://emotmuseum.org",
+    // Source: emotmuseum.org. Checked January 2027.
+    contact: {
+      phones: ["+256 393 991 557"],
+      email: "emotmuseum@gmail.com",
+      address: "Office: National ICT Innovation Hub, Nakawa",
+    },
     foundingMember: true
   },
   // Shown at the Museum Fairs. Descriptions follow each museum's own panel in the
@@ -250,6 +322,12 @@ export const MUSEUMS_DATA: Museum[] = [
     mapEmbed: "",
     location: "Kichinjaji, Nyerere Road, Soroti",
     admission: "",
+    // Source: atekermuseum.org; WhatsApp from ucoma.or.ug. Checked January 2027.
+    contact: {
+      phones: ["+256 771 926 793", "+256 787 578 570"],
+      whatsapp: "+256 787 578 570",
+      email: "info@atekermuseum.org",
+    },
     website: "https://atekermuseum.org"
   },
   {
@@ -271,7 +349,12 @@ export const MUSEUMS_DATA: Museum[] = [
     operatingHours: [],
     mapEmbed: "",
     location: "Beside the Kabarole District headquarters, Fort Portal",
-    admission: ""
+    admission: "",
+    // Source: explorerwenzoriregion.com listing, 2025. Checked January 2027.
+    contact: {
+      phones: ["+256 775 400 283", "+256 703 666 053"],
+      email: "koogerefoundation2010@gmail.com",
+    }
   },
   {
     id: 13,
@@ -290,7 +373,13 @@ export const MUSEUMS_DATA: Museum[] = [
     operatingHours: [],
     mapEmbed: "",
     location: "Jjanda, Namugongo, Wakiso",
-    admission: ""
+    admission: "",
+    // Source: its X account; email also on ucoma.or.ug. Checked January 2027.
+    contact: {
+      phones: ["+256 772 446 323"],
+      email: "brimsheritage@gmail.com",
+      social: [{ label: "BRIMS on X", href: "https://x.com/BRIMSHERITAGE" }],
+    }
   },
   {
     id: 14,

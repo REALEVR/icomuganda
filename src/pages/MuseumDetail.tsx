@@ -4,6 +4,7 @@ import { ExternalLink } from "lucide-react";
 import { doc, getDoc } from "firebase/firestore";
 import { SEO } from "../components/SEO";
 import { LogoPlate, MuseumList } from "../components/MuseumList";
+import { ContactRow } from "../components/ContactRow";
 import { PageIntro, Photo, StatusText } from "../components/ui";
 import { MUSEUMS_DATA, Museum } from "../data/museums";
 import { MUSEUM_DAY_TOURS } from "../data/virtualTours";
@@ -95,7 +96,7 @@ export function MuseumDetail() {
         <p>{museum.description}</p>
       </PageIntro>
 
-      <div className="wrap grid gap-12 pb-20 lg:grid-cols-12 lg:gap-8 lg:pb-28">
+      <div className="wrap grid grid-cols-1 gap-12 pb-20 lg:grid-cols-12 lg:gap-8 lg:pb-28">
         <div className="lg:col-span-7">
           {photos.length > 0 ? (
             <div className="grid gap-5 sm:grid-cols-2">
@@ -146,6 +147,7 @@ export function MuseumDetail() {
                 </dd>
               )}
             </div>
+            <ContactRow museum={museum} />
             <div className="border-b border-icom/15 last:border-0 py-5">
               <dt className="font-semibold">Subject</dt>
               <dd className="mt-1">{museum.culture}</dd>
